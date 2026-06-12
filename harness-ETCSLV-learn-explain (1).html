@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ハーネス H=(E,T,C,S,L,V) 学習＆説明トレーナー｜うさうさ研修工房</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF7A2F; --orange-deep:#E8631C; --orange-soft:#FFE8D8;
+    --navy:#182A4E; --navy-2:#2C3F66;
+    --mint:#1FBE9E; --mint-deep:#11A187; --mint-soft:#DBF6EF;
+    --cream:#FFF8F1; --card:#FFFFFF;
+    --ink:#2A3140; --muted:#6E7686; --line:#F0E2D4;
+    --shadow:0 4px 18px rgba(24,42,78,.07); --shadow-lg:0 14px 40px rgba(24,42,78,.13);
+    --r:18px;
+    --display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+    --body:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    --mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:var(--body); color:var(--ink);
+    background:radial-gradient(1100px 480px at 88% -8%, #FFEFE2 0%, transparent 60%),radial-gradient(900px 420px at -6% 6%, var(--mint-soft) 0%, transparent 55%),var(--cream);
+    line-height:1.8; -webkit-font-smoothing:antialiased; letter-spacing:.01em}
+  .wrap{max-width:1000px; margin:0 auto; padding:0 20px}
+
+  header.site{padding:28px 0 6px}
+  .brandrow{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .badge{display:inline-flex; align-items:center; gap:7px; background:#fff; border:1.5px solid var(--line); padding:5px 13px; border-radius:999px; font-family:var(--display); font-weight:700; font-size:13px; color:var(--navy); box-shadow:var(--shadow)}
+  .badge .dot{width:8px; height:8px; border-radius:50%; background:var(--orange)}
+  .tagline{font-family:var(--display); font-size:12.5px; color:var(--muted); font-weight:500}
+
+  .hero{margin-top:18px; background:var(--card); border:1.5px solid var(--line); border-radius:24px; padding:28px 30px; box-shadow:var(--shadow-lg); position:relative; overflow:hidden}
+  .hero::after{content:"🐰"; position:absolute; right:-14px; bottom:-26px; font-size:120px; opacity:.06; transform:rotate(-8deg)}
+  .kicker{font-family:var(--display); font-weight:700; letter-spacing:.15em; font-size:12px; color:var(--orange-deep); text-transform:uppercase; margin:0 0 9px}
+  h1.title{font-family:var(--display); font-weight:900; color:var(--navy); font-size:clamp(22px,3.8vw,32px); line-height:1.35; margin:0}
+  h1.title .hl{background:linear-gradient(transparent 62%, #FFD9BE 62%); padding:0 .1em}
+  .lede{font-size:14.5px; color:var(--navy-2); margin:12px 0 0; max-width:64ch}
+  .eqline{margin-top:14px; font-family:var(--display); font-weight:900; color:var(--navy); font-size:17px}
+  .eqline .o{color:var(--orange-deep)}
+
+  nav.tabs{position:sticky; top:0; z-index:30; background:rgba(255,248,241,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); margin-top:20px; padding:10px 0; border-bottom:1.5px solid var(--line)}
+  .tabs-inner{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none}
+  .tabs-inner::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto; border:1.5px solid var(--line); background:#fff; color:var(--navy-2); font-family:var(--display); font-weight:700; font-size:13.5px; padding:9px 15px; border-radius:999px; cursor:pointer; transition:.18s; white-space:nowrap}
+  .tab:hover{border-color:var(--orange); color:var(--orange-deep)}
+  .tab.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+
+  main{padding:26px 0 70px}
+  section.panel{display:none; animation:fade .35s ease}
+  section.panel.active{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .panel-head{margin-bottom:16px}
+  .panel-head .eyebrow{font-family:var(--display); font-weight:700; font-size:12px; letter-spacing:.12em; color:var(--orange-deep); text-transform:uppercase}
+  .panel-head h2{font-family:var(--display); font-weight:900; color:var(--navy); font-size:23px; margin:5px 0 6px}
+  .panel-head p{margin:0; color:var(--muted); font-size:14px}
+
+  .btn{font-family:var(--display); font-weight:700; font-size:14px; border:none; cursor:pointer; padding:12px 22px; border-radius:999px; transition:.18s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary{background:var(--orange); color:#fff; box-shadow:0 6px 16px rgba(255,122,47,.3)}
+  .btn-primary:hover{background:var(--orange-deep); transform:translateY(-2px)}
+  .btn-ghost{background:#fff; color:var(--navy); border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--orange); color:var(--orange-deep)}
+  .btn-mint{background:var(--mint); color:#fff}
+  .btn-mint:hover{background:var(--mint-deep); transform:translateY(-2px)}
+
+  .ai-note{background:var(--mint-soft); border:1.5px solid #C2EBE1; border-radius:12px; padding:12px 15px; font-size:13px; color:var(--navy-2); margin:14px 0}
+  .ai-note b{color:var(--mint-deep)}
+
+  /* HOOK */
+  .hook-card{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:22px; box-shadow:var(--shadow); margin-bottom:16px}
+  .bars{display:flex; gap:26px; align-items:flex-end; height:200px; margin:18px 0 6px; padding:0 10px}
+  .bar{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%}
+  .bar .col{width:100%; max-width:120px; border-radius:12px 12px 0 0; display:flex; align-items:flex-start; justify-content:center; color:#fff; font-family:var(--display); font-weight:900; font-size:20px; padding-top:10px; transition:height 1s cubic-bezier(.2,.8,.2,1)}
+  .bar .lab{margin-top:10px; font-size:13px; color:var(--navy-2); font-weight:700; text-align:center}
+  .bar.before .col{background:#B9C2D4}
+  .bar.after .col{background:var(--orange)}
+  .arrow{align-self:center; font-family:var(--display); font-weight:900; font-size:28px; color:var(--orange-deep)}
+  .ex-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; margin-top:8px}
+  .ex{background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:15px; box-shadow:var(--shadow)}
+  .ex .chg{font-family:var(--display); font-weight:900; color:var(--orange-deep); font-size:18px}
+  .ex .nm{font-family:var(--display); font-weight:700; color:var(--navy); font-size:14px; margin:4px 0 2px}
+  .ex .ds{font-size:12.5px; color:var(--muted)}
+
+  /* level toggle */
+  .lvl{display:inline-flex; gap:6px; background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:4px}
+  .lvl button{border:none; background:none; font-family:var(--display); font-weight:700; font-size:13px; padding:6px 14px; border-radius:999px; cursor:pointer; color:var(--navy-2)}
+  .lvl button.on{background:var(--navy); color:#fff}
+
+  /* components grid */
+  .comp-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:14px 0}
+  .comp{background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:14px; cursor:pointer; transition:.16s; box-shadow:var(--shadow); text-align:center}
+  .comp:hover{transform:translateY(-2px); border-color:var(--orange)}
+  .comp.on{border-color:var(--orange); background:var(--orange-soft)}
+  .comp .sym{font-family:var(--display); font-weight:900; font-size:24px; color:var(--orange-deep)}
+  .comp .nm{font-family:var(--display); font-weight:700; color:var(--navy); font-size:13.5px; margin-top:3px}
+  .comp .ic{font-size:18px; margin-top:2px}
+  .detail{background:#fff; border:2px solid var(--orange); border-radius:var(--r); padding:22px; box-shadow:var(--shadow-lg); display:none}
+  .detail.show{display:block; animation:fade .35s}
+  .detail h3{font-family:var(--display); font-weight:900; color:var(--navy); font-size:20px; margin:0 0 3px}
+  .detail .sub{font-size:12.5px; color:var(--muted); margin-bottom:14px}
+  .seg{margin-bottom:13px; padding-left:13px; border-left:3px solid var(--line)}
+  .seg .l{font-family:var(--display); font-weight:700; font-size:11.5px; letter-spacing:.05em; padding:2px 9px; border-radius:6px; display:inline-block; margin-bottom:5px}
+  .seg.y .l{background:var(--mint-soft); color:var(--mint-deep)}
+  .seg.t .l{background:var(--navy); color:#fff}
+  .seg.r .l{background:var(--orange-soft); color:var(--orange-deep)}
+  .seg.rs{border-left-color:var(--orange)}
+  .seg.rs .l{background:var(--orange); color:#fff}
+  .seg p{margin:0; font-size:14.5px}
+  .check{margin-top:14px; background:#FBFAF7; border:1.5px dashed var(--line); border-radius:12px; padding:14px 15px}
+  .check .ct{font-family:var(--display); font-weight:700; color:var(--navy); font-size:13.5px; margin-bottom:9px}
+  .copt{border:1.5px solid var(--line); background:#fff; border-radius:9px; padding:9px 13px; margin-bottom:7px; cursor:pointer; font-size:13.5px; transition:.15s}
+  .copt:hover{border-color:var(--orange)}
+  .copt.correct{border-color:var(--mint); background:var(--mint-soft); font-weight:700}
+  .copt.wrong{border-color:#F0A8A8; background:#FCEAEA}
+  .ans{display:none; margin-top:8px; font-size:13px; color:var(--navy-2)}
+  .ans.show{display:block}
+
+  /* flow */
+  .flow{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:14px 0}
+  .fstep{flex:1; min-width:130px; background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:14px; box-shadow:var(--shadow); position:relative}
+  .fstep .fn{font-family:var(--mono); font-size:11px; color:var(--orange-deep); font-weight:600}
+  .fstep b{font-family:var(--display); color:var(--navy); display:block; margin-top:3px; font-size:14.5px}
+  .fstep span{font-size:12px; color:var(--muted)}
+  .farrow{align-self:center; color:var(--muted); font-weight:900; font-size:18px}
+  .prio{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px}
+  .prio .p{font-family:var(--display); font-weight:900; border-radius:12px; padding:11px 18px; font-size:14.5px; color:#fff}
+  .prio .p.h{background:var(--orange)} .prio .p.pr{background:var(--navy-2)} .prio .p.m{background:#9AA3B5}
+  .prio .gt{font-weight:900; color:var(--muted)}
+
+  /* explain trainer */
+  .ai-tools{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px}
+  .ai-tool{background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:15px; cursor:pointer; transition:.16s; box-shadow:var(--shadow)}
+  .ai-tool:hover{border-color:var(--orange)}
+  .ai-tool.sel{border-color:var(--orange); background:var(--orange-soft)}
+  .ai-tool b{display:block; font-family:var(--display); color:var(--navy); font-size:14.5px}
+  .ai-tool span{font-size:12.5px; color:var(--muted)}
+  .ai-sel{width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; font-family:var(--body); font-size:14px; background:#fff; margin-bottom:10px}
+  .ai-input{width:100%; padding:13px 15px; border:1.5px solid var(--line); border-radius:12px; font-family:var(--body); font-size:14px; resize:vertical; min-height:90px; background:#fff}
+  .ai-input:focus,.ai-sel:focus{outline:none; border-color:var(--orange)}
+  .out{margin-top:14px; background:linear-gradient(180deg,#fff,#FFFCF8); border:2px solid var(--orange); border-radius:var(--r); padding:20px; display:none}
+  .out.show{display:block; animation:fade .35s}
+  .out .robot{font-family:var(--display); font-weight:700; color:var(--orange-deep); margin-bottom:8px}
+  .talkseg{margin-bottom:12px}
+  .talkseg .l{font-family:var(--display); font-weight:900; font-size:11.5px; padding:2px 10px; border-radius:6px; display:inline-block; margin-bottom:5px}
+  .talkseg.a .l{background:var(--navy); color:#fff} .talkseg.b .l{background:var(--orange); color:#fff} .talkseg.c .l{background:var(--mint); color:#fff}
+  .talkseg p{margin:0; font-size:14.5px; line-height:1.85}
+  .keypts{margin-top:14px; background:#FBFAF7; border:1.5px dashed var(--line); border-radius:12px; padding:14px 16px}
+  .keypts .ct{font-family:var(--display); font-weight:700; color:var(--navy); font-size:13.5px; margin-bottom:8px}
+  .keypts label{display:flex; gap:9px; align-items:flex-start; font-size:13.5px; margin-bottom:7px; cursor:pointer}
+  .keypts input{accent-color:var(--mint); margin-top:3px}
+  .spinner{display:inline-block; width:15px; height:15px; border:2.5px solid var(--orange-soft); border-top-color:var(--orange); border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* glossary + refs */
+  .gloss{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:11px; margin-bottom:22px}
+  .term{background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:15px 17px; box-shadow:var(--shadow)}
+  .term h4{font-family:var(--display); font-weight:900; color:var(--navy); font-size:15px; margin:0 0 5px}
+  .term p{margin:0; font-size:13px; color:var(--navy-2)}
+  .ref{background:#fff; border:1.5px solid var(--line); border-radius:13px; padding:13px 16px; margin-bottom:9px; box-shadow:var(--shadow); display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+  .ref .rt{flex:1; min-width:200px}
+  .ref .rt b{font-family:var(--display); color:var(--navy); font-size:14px}
+  .ref .rt span{display:block; font-size:12px; color:var(--muted)}
+  .rb{font-family:var(--mono); font-size:10.5px; font-weight:600; padding:3px 9px; border-radius:6px}
+  .rb.peer{color:var(--mint-deep); background:var(--mint-soft)}
+  .rb.pre{color:#9A6212; background:#FFF1D6}
+  .rb.doc{color:var(--navy-2); background:#EEF1F7}
+  .reflink{font-family:var(--display); font-weight:700; font-size:12px; color:#fff; background:var(--orange); padding:7px 14px; border-radius:999px; text-decoration:none}
+  .reflink:hover{background:var(--orange-deep)}
+
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:11px 20px; border-radius:999px; font-family:var(--display); font-weight:700; font-size:13.5px; opacity:0; pointer-events:none; transition:.25s; z-index:90}
+  .toast.show{opacity:1}
+  footer{border-top:1.5px solid var(--line); padding:24px 0 50px; text-align:center; color:var(--muted); font-size:12.5px}
+  footer .sig{font-family:var(--display); font-weight:700; color:var(--navy-2)}
+  @media(max-width:560px){ .hero{padding:24px 20px} .ai-tools{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="site">
+    <div class="brandrow">
+      <span class="badge"><span class="dot"></span>うさうさ研修工房</span>
+      <span class="tagline">面白きこともなき世を面白く</span>
+    </div>
+    <div class="hero">
+      <p class="kicker">Learn &amp; Explain — Harness Engineering</p>
+      <h1 class="title">ハーネス <span class="hl">H=(E,T,C,S,L,V)</span> 学習＆説明トレーナー 🐰</h1>
+      <p class="lede">あなたの記事群（Zenn3部作・note・Qiita・学習版レポート）の知識を、文系・新人・中堅それぞれの言葉で<b>学べて・説明できる</b>ようにまとめました。中核は「Agent = モデル + ハーネス」。足場（ハーネス）を6成分で捉え、観測→切り分け→介入の順で信頼性を設計します。</p>
+      <div class="eqline">Agent ＝ φ（モデル） <span class="o">⊕</span> A（ハーネス）　／　A ＝ <span class="o">H (E, T, C, S, L, V)</span></div>
+    </div>
+  </header>
+</div>
+
+<nav class="tabs">
+  <div class="wrap">
+    <div class="tabs-inner">
+      <button class="tab active" data-t="hook">🔑 まず驚く</button>
+      <button class="tab" data-t="six">🧩 6成分を学ぶ</button>
+      <button class="tab" data-t="flow">🔧 対応フロー</button>
+      <button class="tab" data-t="explain">🗣️ 説明トレーナー</button>
+      <button class="tab" data-t="ref">📖 用語集＆出典</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+  <!-- HOOK -->
+  <section class="panel active" id="panel-hook">
+    <div class="panel-head">
+      <div class="eyebrow">Why — つかみ</div>
+      <h2>足場（ハーネス）で、結果は大きく変わる</h2>
+      <p>説明するときの最強のつかみ。モデルを1ミリも変えず、道具の渡し方だけ変えた実例です。</p>
+    </div>
+    <div class="hook-card">
+      <div style="font-family:var(--display); font-weight:900; color:var(--navy); font-size:16px">Grok Code Fast 1：編集ツール形式を <span style="font-family:var(--mono); font-size:13px">str_replace → hashline</span> に変えただけ（モデルは不変）</div>
+      <div class="bars">
+        <div class="bar before"><div class="col" id="barBefore" style="height:10%">6.7%</div><div class="lab">変更前<br>SWE-bench 成功率</div></div>
+        <div class="arrow">→</div>
+        <div class="bar after"><div class="col" id="barAfter" style="height:10%">68.3%</div><div class="lab">変更後<br>約10倍に</div></div>
+      </div>
+      <div style="font-size:13px; color:var(--muted); text-align:center">出典：Meng et al.（2026）が集約した実証例。<b style="color:var(--orange-deep)">※サーベイは査読前プレプリント</b>のため、数値は一次情報で確認しつつ扱う。</div>
+    </div>
+    <div style="font-family:var(--display); font-weight:900; color:var(--navy); font-size:15px; margin:6px 0 10px">同じく「モデルを固定し、足場だけ変えた」報告</div>
+    <div class="ex-grid">
+      <div class="ex"><div class="chg">52.8% → 66.5%</div><div class="nm">LangChain DeepAgents</div><div class="ds">ハーネスのみ変更で TerminalBench が +26pt</div></div>
+      <div class="ex"><div class="chg">76.4%</div><div class="nm">Meta-Harness</div><div class="ds">ハーネスの自動最適化が TerminalBench-2 で手作業設計を上回る</div></div>
+      <div class="ex"><div class="chg">6.7% → 68.3%</div><div class="nm">Grok Code Fast 1</div><div class="ds">編集ツール形式の変更だけで約10倍</div></div>
+    </div>
+    <div class="ai-note">🐰 <b>覚えて帰る一言：</b> 「どのAIが賢いか」だけでなく「その周りの仕組み（足場）をどう整えるか」が結果を大きく左右する。だから直す順番は <b>足場 → 指示 → モデル</b>。</div>
+  </section>
+
+  <!-- SIX -->
+  <section class="panel" id="panel-six">
+    <div class="panel-head">
+      <div class="eyebrow">Learn — H=(E,T,C,S,L,V)</div>
+      <h2>ハーネスは6つの部品でできている</h2>
+      <p>不具合も改善も「どの成分の問題か」に切り分けて考えられるのが利点。記号をタップして学べます。</p>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-bottom:6px">
+      <div class="lvl" id="lvlSix"><button class="on" data-l="y">やさしく</button><button data-l="t">技術</button></div>
+    </div>
+    <div class="comp-grid" id="compGrid"></div>
+    <div class="detail" id="compDetail"></div>
+  </section>
+
+  <!-- FLOW -->
+  <section class="panel" id="panel-flow">
+    <div class="panel-head">
+      <div class="eyebrow">Operate — 直し方</div>
+      <h2>不具合が出たら：観測 → 切り分け → 介入 → 評価 → 恒久化</h2>
+      <p>「モデルが悪い」と決めつける前に、6成分のどこでつまずいたかを切り分けます。</p>
+    </div>
+    <div class="flow">
+      <div class="fstep"><div class="fn">STEP 1</div><b>観測</b><span>トレースで行動軌跡を可視化（L,V）。観測がなければ改善も説明もできない。</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><div class="fn">STEP 2</div><b>切り分け</b><span>E/T/C/S/L/V のどこが原因か特定する。</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><div class="fn">STEP 3</div><b>介入</b><span>下の優先順位で、一度に一要素だけ変える。</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><div class="fn">STEP 4</div><b>評価</b><span>代表課題で成功率を測り、良くなったかを数字で確認（V）。</span></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><div class="fn">STEP 5</div><b>恒久化</b><span>直した内容を規則や新ツールに変換し、同型の再発を防ぐ。</span></div>
+    </div>
+    <div style="font-family:var(--display); font-weight:900; color:var(--navy); font-size:15px; margin:18px 0 8px">介入の優先順位（コストが低く効果が確実な順）</div>
+    <div class="prio">
+      <span class="p h">① ハーネス（E/T/C/S/L/V）</span><span class="gt">→</span>
+      <span class="p pr">② プロンプト</span><span class="gt">→</span>
+      <span class="p m">③ モデル</span>
+    </div>
+    <div class="ai-note">💡 モデル変更は<b>最後</b>（コスト大・効果不確実）。冒頭の 6.7%→68.3% も、T（ツール形式）への小さな介入でした。</div>
+  </section>
+
+  <!-- EXPLAIN TRAINER -->
+  <section class="panel" id="panel-explain">
+    <div class="panel-head">
+      <div class="eyebrow">Explain — 説明できるようになる</div>
+      <h2>説明トレーナー</h2>
+      <p>相手に合わせた説明スクリプトを作る／自分の言葉で説明して要点が押さえられているか確かめる。</p>
+    </div>
+    <div class="ai-tools" id="expModes">
+      <div class="ai-tool sel" data-m="script"><b>🗒️ 説明スクリプトを作る</b><span>相手（文系/新人/中堅）に合わせた話し方を生成</span></div>
+      <div class="ai-tool" data-m="self"><b>🪞 自分の言葉で説明してみる</b><span>書いた説明を、押さえるべき要点に照らして確認</span></div>
+    </div>
+
+    <div id="scriptMode">
+      <select class="ai-sel" id="audSel">
+        <option value="bunkei">相手：文系・はじめての方</option>
+        <option value="shinjin">相手：新人エンジニア</option>
+        <option value="chuken">相手：中堅エンジニア</option>
+      </select>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <button class="btn btn-primary" id="genScript">スクリプトを作る 🐰</button>
+        <button class="btn btn-mint" id="aiScript">AIで言い回しを調整（任意）</button>
+      </div>
+    </div>
+
+    <div id="selfMode" style="display:none">
+      <textarea class="ai-input" id="selfInput" placeholder="「ハーネスエンジニアリングとは？」を、あなた自身の言葉で説明してみてください（3〜5文でOK）"></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap">
+        <button class="btn btn-primary" id="selfCheck">要点チェック（オフライン）</button>
+        <button class="btn btn-mint" id="selfAI">AIに採点してもらう（任意）</button>
+      </div>
+    </div>
+
+    <div class="ai-note">💡 AIによる調整・採点は任意です。Claudeのアーティファクト内でのみ動きます。スクリプトと要点チェックはAIなしで使えます。</div>
+    <div class="out" id="expOut"></div>
+  </section>
+
+  <!-- REF -->
+  <section class="panel" id="panel-ref">
+    <div class="panel-head">
+      <div class="eyebrow">Reference — 用語集＆出典</div>
+      <h2>やさしい用語集と、出典（査読バッジつき）</h2>
+      <p>出典は記事群と同じ一次情報。サーベイは査読前プレプリントである点も明記します。</p>
+    </div>
+    <div class="gloss" id="glossList"></div>
+    <div style="font-family:var(--display); font-weight:900; color:var(--navy); font-size:16px; margin:6px 0 12px">参考文献（無料・2026年6月時点で確認）</div>
+    <div id="refList"></div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="sig">🐰 うさうさ先生 ／ うさうさ研修工房</div>
+    <div style="margin-top:6px">ハーネス H=(E,T,C,S,L,V) 学習＆説明トレーナー｜記事群（Zenn/note/Qiita/学習版）の知識に準拠・AIオプション設計</div>
+    <div style="margin-top:6px; font-size:11.5px">面白きこともなき世を面白く（高杉晋作）</div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   うさうさ研修工房 — Harness H=(E,T,C,S,L,V) Learn & Explain
+   記事群（Zenn3部作/note/Qiita/学習版レポート）の知識に準拠
+   offline-first / vanilla JS / AI-optional
+   ============================================================ */
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+
+/* ---------- TABS ---------- */
+const tabIds={hook:'panel-hook',six:'panel-six',flow:'panel-flow',explain:'panel-explain',ref:'panel-ref'};
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active');
+  Object.values(tabIds).forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(tabIds[t.dataset.t]).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(t.dataset.t==='hook') animateBars();
+}));
+
+/* ---------- HOOK bars ---------- */
+function animateBars(){
+  setTimeout(()=>{document.getElementById('barBefore').style.height='10%';document.getElementById('barAfter').style.height='100%';},80);
+}
+animateBars();
+
+/* ---------- SIX COMPONENTS ---------- */
+const COMP=[
+  {k:'E', ic:'🔁', name:'実行ループ', resp:'観測・思考・行動の反復、終了条件、エラー復旧',
+   y:'「考える→道具を使う→結果を見る」を、終わってよい条件になるまで繰り返す部分。暴走しないよう、回数の上限と終了条件を必ず置きます。',
+   t:'観測・思考・行動の反復制御（ReActが基本形）。終了条件・最大ステップ・エラー復旧を持つ。これが E の最低限。',
+   r:'🍜 注文→調理→配膳→次の注文、の回転。止めず・暴走させず回すのが店長の腕。',
+   q:'実行ループに必ず持たせるべき2つは？', opts:['速いモデルと多くの道具','終了条件と上限（最大ステップ）','長い文脈と大きなメモリ'], a:1,
+   exp:'暴走防止のため、終了条件と最大ステップ（上限）を必ず持たせます。'},
+  {k:'T', ic:'🔧', name:'ツールレジストリ', resp:'型付きツール群、ルーティング、スキーマ検証、監視',
+   y:'AIが使える道具（検索・計算・実行など）を「名前→機能」で台帳にして管理する部分。1道具1役割、引数と戻り値を曖昧にしません。',
+   t:'型付きツール群、ルーティング、スキーマ検証、監視。エラー時は例外で落とさず「原因＋次の一手」を文章で返すと自己復帰しやすい。',
+   r:'🍜 包丁・寸胴・冷蔵庫。どの道具をどう呼ぶかの台帳。説明文も入力に載る。',
+   q:'ツールはエラー時にどうするのが良い？', opts:['例外を投げて即停止','原因＋次の一手（直し方）を文章で返す','黙って空を返す'], a:1,
+   exp:'例外で落とすより、直し方を文章で返すと、エージェントが自分で立て直せます。'},
+  {k:'C', ic:'🪟', name:'文脈マネージャ', resp:'文脈窓に入れる情報、圧縮(compaction)、検索',
+   y:'AIに一度に見せる情報を選ぶ部分。多いほど良いわけではなく、過剰な文脈はむしろ精度を下げます（context rot）。選別・圧縮・編集が要。',
+   t:'文脈窓に載せる情報の選別、compaction（圧縮）、検索。古い履歴は要約して畳む。容量が埋まる前に整える。',
+   r:'🍜 カウンターに出す情報の取捨選択。出しすぎると、かえって伝わらない。',
+   q:'文脈（コンテキスト）は多いほど良い？', opts:['はい、多いほど正確','いいえ、過剰だと精度が下がる','量は関係ない'], a:1,
+   exp:'過剰な文脈はむしろ精度を下げます（context rot）。選別・圧縮・編集が要です。'},
+  {k:'S', ic:'🗃️', name:'状態ストア', resp:'ターン/セッションをまたぐ永続化、クラッシュ復旧',
+   y:'途中経過を覚えておく部分。長い作業は複数回に分かれるので、進捗・決定を外部ファイルに書き、次回読み直します。',
+   t:'ターン/セッションをまたぐ永続化、クラッシュ復旧。長時間タスクは外部メモリ（ファイル）で文脈窓を橋渡しする。',
+   r:'🍜 常連ノート・引き継ぎ表。次の人がゼロから始めずに済む。',
+   q:'数時間〜数日の長時間タスクで、状態をどう橋渡しする？', opts:['全部を文脈窓に詰め込む','進捗・決定を外部ファイルに書き、次の窓で読み直す','毎回最初からやり直す'], a:1,
+   exp:'外部メモリ（ファイル）に進捗・決定を書き出し、次の文脈窓で読み直します。'},
+  {k:'L', ic:'🛡️', name:'ライフサイクル', resp:'認証・ロギング・ポリシー強制・計装',
+   y:'安全と記録を担う部分。危ない操作の前に人の承認、全工程の記録（トレース）。取り返しのつかない操作には必ず人を挟みます。',
+   t:'認証・ロギング・ポリシー強制・計装(instrumentation)。高リスク操作前に人間の承認、全工程をトレース。多層で守る。',
+   r:'🍜 衛生チェック・防犯カメラ・入店許可。何かあっても巻き戻して原因を追える。',
+   q:'取り返しのつかない操作の前に必ず挟むものは？', opts:['追加のモデル','人間の承認（＋全工程のトレース）','長い文脈'], a:1,
+   exp:'高リスク操作には人間の承認を挟み、全工程をトレースします。'},
+  {k:'V', ic:'📊', name:'評価インタフェース', resp:'行動軌跡・中間状態・成功シグナルの取り出し',
+   y:'出来ばえを測る部分。「良くなった気がする」をやめ、代表課題で成功率を数えます。改善の土台です。',
+   t:'行動軌跡・中間状態・成功シグナルの取り出し。SWE-benchのような自動採点も本質はV。ただしベンチ通過≠本番採用。',
+   r:'🍜 味の採点・売上日報。測れないものは改善できない。',
+   q:'改善を「勘」から「数字」にするには？', opts:['高いモデルに変える','代表課題で成功率を機械的に測る','文脈を増やす'], a:1,
+   exp:'代表課題で成功率を機械的に測る評価ハーネス（V）を持つことが土台です。'}
+];
+let sixLevel='y';
+const compGrid=document.getElementById('compGrid');
+COMP.forEach(c=>{const el=document.createElement('div');el.className='comp';el.dataset.k=c.k;
+  el.innerHTML=`<div class="sym">${c.k}</div><div class="ic">${c.ic}</div><div class="nm">${c.name}</div>`;
+  el.addEventListener('click',()=>{document.querySelectorAll('.comp').forEach(x=>x.classList.remove('on'));el.classList.add('on');showComp(c);});
+  compGrid.appendChild(el);});
+let curComp=null;
+function showComp(c){
+  curComp=c;
+  const body = sixLevel==='y' ? `<div class="seg y"><span class="l">やさしく言うと</span><p>${c.y}</p></div>`
+                              : `<div class="seg t"><span class="l">技術</span><p>${c.t}</p></div>`;
+  const d=document.getElementById('compDetail');
+  d.innerHTML=`<h3>${c.k}：${c.name}</h3><div class="sub">責務：${c.resp}</div>
+    ${body}
+    <div class="seg r"><span class="l">うさうさラーメン店で</span><p>${c.r}</p></div>
+    <div class="check">
+      <div class="ct">✅ 確認問題：${c.q}</div>
+      ${c.opts.map((o,i)=>`<div class="copt" data-i="${i}">${o}</div>`).join('')}
+      <div class="ans"></div>
+    </div>`;
+  d.classList.add('show');
+  const ans=d.querySelector('.ans');
+  d.querySelectorAll('.copt').forEach(o=>o.addEventListener('click',()=>{
+    d.querySelectorAll('.copt').forEach(x=>x.style.pointerEvents='none');
+    const i=+o.dataset.i;
+    if(i===c.a)o.classList.add('correct'); else{o.classList.add('wrong');d.querySelectorAll('.copt')[c.a].classList.add('correct');}
+    ans.innerHTML=(i===c.a?'🎉 正解！ ':'🐰 おしい！ ')+c.exp; ans.classList.add('show');
+  }));
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.querySelectorAll('#lvlSix button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#lvlSix button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sixLevel=b.dataset.l;
+  if(curComp) showComp(curComp);
+}));
+
+/* ---------- EXPLAIN TRAINER ---------- */
+let expMode='script';
+document.querySelectorAll('#expModes .ai-tool').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('#expModes .ai-tool').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');expMode=t.dataset.m;
+  document.getElementById('scriptMode').style.display=expMode==='script'?'block':'none';
+  document.getElementById('selfMode').style.display=expMode==='self'?'block':'none';
+  document.getElementById('expOut').classList.remove('show');
+}));
+
+const SCRIPTS={
+  bunkei:{a:'AIエージェントの出来は、AIそのものより「足場（ハーネス）」で大きく変わります。',
+    b:'実際、モデルを1ミリも変えずに、道具の渡し方だけ変えて成功率が6.7%→68.3%になった例があります。足場は6つの部品（ループ・道具・文脈・状態・安全/記録・評価）でできていて、不具合はそのどこかに切り分けて考えます。',
+    c:'だから直す順番は「足場 → 指示 → モデル」。最小から始めて、測りながら、一度に一つだけ変えるのがコツです。'},
+  shinjin:{a:'前提の式はシンプルです。Agent = モデル + ハーネス。本番で落ちる多くはモデルでなく足場側です。',
+    b:'ハーネスは H=(E,T,C,S,L,V) で捉えます。実行ループ・ツール・文脈・状態・ライフサイクル・評価。まず観測と評価(V)を入れ、E/T/C/S/L/V のどこが原因か切り分けてから、ハーネス→プロンプト→モデルの順に介入します。',
+    c:'進め方は、最小から始め、終了条件と上限を必ず置き、一度に一要素だけ変えて評価する。これが遠回りに見えて最短です。'},
+  chuken:{a:'命題：本番信頼性の律速は、モデルではなくハーネスです（Agent = φ ⊕ A、A = H(E,T,C,S,L,V)）。',
+    b:'不具合は「観測→切り分け→介入→評価→恒久化」で回し、介入優先度はハーネス→プロンプト→モデル。context rotを避けて文脈は選別・圧縮・編集、長時間タスクは外部メモリ(S)で橋渡し、V(評価)とL(ガードレール)が生命線です。',
+    c:'留意点として、ベンチ通過≠本番採用。指標そのものの妥当性も定点観測する。推論モデルではアウトカム先行・最小指示で、新モデル移行時はプロンプトを作り直します。'}
+};
+const KEYPOINTS=[
+  'ハーネス＝モデルの周りの仕組み一式（足場）',
+  '足場で結果が変わる（例：6.7%→68.3%、モデルは不変）',
+  '6成分 H=(E,T,C,S,L,V) で捉える',
+  '介入の順番：ハーネス → プロンプト → モデル',
+  '最小から始め、評価しながら、一度に一つだけ変える'
+];
+const out=document.getElementById('expOut');
+function renderScript(s){
+  out.innerHTML=`<div class="robot">🐰 説明スクリプト</div>
+    <div class="talkseg a"><span class="l">つかみ（結論）</span><p>${s.a}</p></div>
+    <div class="talkseg b"><span class="l">本論</span><p>${s.b}</p></div>
+    <div class="talkseg c"><span class="l">まとめ</span><p>${s.c}</p></div>
+    <div style="margin-top:12px"><button class="btn btn-ghost" id="copyScript">スクリプトをコピー</button></div>`;
+  out.classList.add('show');
+  document.getElementById('copyScript').addEventListener('click',()=>{
+    navigator.clipboard.writeText(`【つかみ】${s.a}\n\n【本論】${s.b}\n\n【まとめ】${s.c}`).then(()=>toast('コピーしました ✓'));
+  });
+  out.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.getElementById('genScript').addEventListener('click',()=>renderScript(SCRIPTS[document.getElementById('audSel').value]));
+
+document.getElementById('selfCheck').addEventListener('click',()=>{
+  const v=document.getElementById('selfInput').value.trim();
+  out.innerHTML=`<div class="robot">🪞 押さえるべき要点（自己チェック）</div>
+    <p style="font-size:13.5px;color:var(--navy-2);margin:0 0 6px">${v?'あなたの説明に、次の要点が入っているか確認してみましょう。':'まず左に説明を書いてからでもOK。説明に入れたい要点はこちらです。'}</p>
+    <div class="keypts"><div class="ct">この5点が入っていれば合格ライン 🐰</div>${KEYPOINTS.map(k=>`<label><input type="checkbox">${k}</label>`).join('')}</div>
+    <div style="margin-top:10px;font-size:13px;color:var(--muted)">もっと客観的に見たいときは「AIに採点してもらう」をどうぞ。</div>`;
+  out.classList.add('show'); out.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+
+/* ---------- AI (optional) ---------- */
+async function callClaudeRaw(system,user){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system,messages:[{role:'user',content:user}]})});
+  if(!res.ok) throw new Error('status '+res.status);
+  const d=await res.json(); return d.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+}
+const SYS_BASE=`あなたは「うさうさ先生🐰」。ハーネスエンジニアリングの研修講師。前提知識：Agent = φ(モデル) ⊕ A(ハーネス)、A = H(E,T,C,S,L,V)＝実行ループ/ツールレジストリ/文脈マネージャ/状態ストア/ライフサイクル/評価インタフェース。直す順番はハーネス→プロンプト→モデル。出典のサーベイは査読前である点に注意し、数値（例：6.7%→68.3%）は「実証例」として扱う。Markdown記号やコードブロックは使わず、挨拶や免責は省く。`;
+
+document.getElementById('aiScript').addEventListener('click',async ()=>{
+  const aud={bunkei:'文系・はじめての方',shinjin:'新人エンジニア',chuken:'中堅エンジニア'}[document.getElementById('audSel').value];
+  const base=SCRIPTS[document.getElementById('audSel').value];
+  out.classList.add('show'); out.innerHTML=`<div class="robot"><span class="spinner"></span> 言い回しを整えています…</div>`;
+  const sys=SYS_BASE+`\n出力は必ず3段・プレーンテキスト：【つかみ】結論から。【本論】具体。【まとめ】提案。相手は${aud}。専門度をその相手に合わせる。`;
+  const user=`次のたたき台を、${aud}向けにより自然で説得力ある日本語に整えてください。\nつかみ:${base.a}\n本論:${base.b}\nまとめ:${base.c}`;
+  try{
+    const txt=await callClaudeRaw(sys,user);
+    const seg=(l)=>{const m=txt.split(new RegExp('【'+l+'】'))[1];return m?m.split(/【/)[0].trim():'';};
+    renderScript({a:seg('つかみ')||base.a,b:seg('本論')||base.b,c:seg('まとめ')||base.c});
+  }catch(err){ out.innerHTML=`<div class="robot">🐰 オフライン</div><p style="font-size:14px">AI調整はいまつながりませんでした（${err.message}）。「スクリプトを作る」は、AIなしでも定型スクリプトを表示します。</p>`; }
+});
+document.getElementById('selfAI').addEventListener('click',async ()=>{
+  const v=document.getElementById('selfInput').value.trim();
+  if(!v){document.getElementById('selfInput').focus();return;}
+  out.classList.add('show'); out.innerHTML=`<div class="robot"><span class="spinner"></span> うさうさ先生が読んでいます…</div>`;
+  const sys=SYS_BASE+`\nあなたは生徒の「自分の言葉での説明」を採点します。押さえるべき要点：(1)ハーネス＝モデルの周りの仕組み一式 (2)足場で結果が変わる（モデル不変で大きく改善した実証例がある） (3)6成分H=(E,T,C,S,L,V) (4)介入順はハーネス→プロンプト→モデル (5)最小から始め評価しながら一度に一つ変える。出力は次の順、プレーンテキスト：まず良かった点を2つほめ、次に抜けている要点を1〜2個だけやさしく指摘し、最後に1段だけ良くなる言い換え例を短く示す。`;
+  try{ const txt=await callClaudeRaw(sys,'生徒の説明：「'+v+'」'); out.innerHTML=`<div class="robot">🐰 うさうさ先生の採点</div><div style="white-space:pre-wrap;font-size:14.5px;line-height:1.9">${txt.replace(/</g,'&lt;')}</div>`; }
+  catch(err){ out.innerHTML=`<div class="robot">🐰 オフライン</div><p style="font-size:14px">AI採点はいまつながりませんでした（${err.message}）。「要点チェック（オフライン）」で、5つの要点が入っているか自己確認できます。</p>`; }
+});
+
+/* ---------- GLOSSARY + REFS ---------- */
+const GLOSS=[
+  {t:'エージェント', d:'目標に向けて、手順・道具・終わりどきをAI自身が判断して進める仕組み。'},
+  {t:'プロンプト', d:'AIへの入力（指示・文脈・例を含む文章）。'},
+  {t:'プロンプトエンジニアリング', d:'望む答えを安定して得るために、入力を分かりやすく組み立てる技術。'},
+  {t:'ハーネス（足場）', d:'モデルを取り囲み、反復・道具・記憶・安全・記録を担う周辺の仕組み一式。'},
+  {t:'ツール', d:'AIが呼び出して使う外部機能（検索・計算・プログラム実行など）。'},
+  {t:'文脈（コンテキスト）', d:'AIが一度に見られる情報。量に上限があり、過剰だと精度が下がる。'},
+  {t:'評価（エバリュエーション）', d:'出来ばえを、決めた基準で測ること。代表課題で成功率を数える。'},
+  {t:'ReActループ', d:'推論→行動→観察を完了条件まで繰り返す、エージェントの基本動作。'},
+  {t:'context rot', d:'文脈を盛りすぎると、かえって精度が落ちる現象。選別・圧縮・編集で対処。'},
+  {t:'compaction（圧縮）', d:'古い履歴を要約して畳み、文脈窓の容量を節約すること。'}
+];
+document.getElementById('glossList').innerHTML=GLOSS.map(g=>`<div class="term"><h4>${g.t}</h4><p>${g.d}</p></div>`).join('');
+
+const REFS=[
+  {b:'Agent Harness for LLM Agents: A Survey', s:'Meng et al., Preprints.org 2026 (v3)', tag:'pre', tt:'査読前', url:'https://www.preprints.org/manuscript/202604.0428'},
+  {b:'General Modular Harness for LLM Agents', s:'Zhang et al., ICML 2025', tag:'peer', tt:'査読済み', url:'https://arxiv.org/abs/2507.11633'},
+  {b:'A Survey of Context Engineering for LLMs', s:'Mei et al., 2025 (arXiv)', tag:'pre', tt:'査読前', url:'https://arxiv.org/abs/2507.13334'},
+  {b:'ReAct: Synergizing Reasoning and Acting', s:'Yao et al., ICLR 2023', tag:'peer', tt:'査読済み', url:'https://arxiv.org/abs/2210.03629'},
+  {b:'Toolformer', s:'Schick et al., NeurIPS 2023', tag:'peer', tt:'査読済み', url:'https://arxiv.org/abs/2302.04761'},
+  {b:'Reflexion', s:'Shinn et al., NeurIPS 2023', tag:'peer', tt:'査読済み', url:'https://arxiv.org/abs/2303.11366'},
+  {b:'SWE-bench', s:'Jimenez et al., ICLR 2024', tag:'peer', tt:'査読済み', url:'https://arxiv.org/abs/2310.06770'},
+  {b:'Building effective agents', s:'Anthropic（公式ドキュメント）', tag:'doc', tt:'公式Doc', url:'https://www.anthropic.com/engineering/building-effective-agents'},
+  {b:'Effective context engineering for AI agents', s:'Anthropic（公式ドキュメント）', tag:'doc', tt:'公式Doc', url:'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents'},
+  {b:'Effective harnesses for long-running agents', s:'Anthropic（公式ドキュメント）', tag:'doc', tt:'公式Doc', url:'https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents'},
+  {b:'A practical guide to building agents', s:'OpenAI（公式ドキュメント）', tag:'doc', tt:'公式Doc', url:'https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf'},
+  {b:'GPT-5 prompting guide', s:'OpenAI（公式ドキュメント）', tag:'doc', tt:'公式Doc', url:'https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide'}
+];
+document.getElementById('refList').innerHTML=REFS.map(r=>`<div class="ref">
+  <span class="rb ${r.tag}">${r.tt}</span>
+  <div class="rt"><b>${r.b}</b><span>${r.s}</span></div>
+  <a class="reflink" href="${r.url}" target="_blank" rel="noopener">開く →</a>
+</div>`).join('');
+</script>
+</body>
+</html>
