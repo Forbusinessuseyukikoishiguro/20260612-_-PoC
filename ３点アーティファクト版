@@ -1,0 +1,20 @@
+①ハーネスエンジニアリング
+論文検索・図解PPT・壁打ち 🐰
+査読付き論文で学び、図解スライド（.pptx）をその場でダウンロードし、うさうさ先生と壁打ちできる一体型ツール。下のスイッチでエンジニア向け／非IT向けを切り替えると、解説・PPT・壁打ちの語り口が変わります。
+
+Harness Engineering: Papers, Diagrams & AI Agent Design
+Learn AI agent architecture through peer-reviewed papers, dow
+claude.ai
+
+https://claude.ai/public/artifacts/382ba518-e4d1-4d72-b42e-cc6ed2dd64a8
+
+ーー
+②ハーネス H=(E,T,C,S,L,V) 学習＆説明トレーナー 🐰
+あなたの記事群（Zenn3部作・note・Qiita・学習版レポート）の知識を、文系・新人・中堅それぞれの言葉で学べて・説明できるようにまとめました。中核は「Agent = モデル + ハーネス」。足場（ハーネス）を6成分で捉え、観測→切り分け→介入の順で信頼性を設計します。
+
+https://claude.ai/public/artifacts/a45de8da-15e7-4e1b-ac64-c9821d963ba3
+
+ーー
+③PoC進め方 テンプレート・ジェネレーター 🐰
+案件の情報を入れると、PoC計画書・評価項目シート・アンチパターン診断を1つのExcel（.xlsx）に生成。Word(.docx)・Notion用Markdownでも出力。PoCの鉄則どおり、達成基準と撤退ラインを先に決める作りです。
+https://claude.ai/public/artifacts/eb026cf8-63aa-4f04-8a75-098457823307
