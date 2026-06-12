@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PoC進め方テンプレート・ジェネレーター｜うさうさ研修工房</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF7A2F; --orange-deep:#E8631C; --orange-soft:#FFE8D8;
+    --navy:#182A4E; --navy-2:#2C3F66;
+    --mint:#1FBE9E; --mint-deep:#11A187; --mint-soft:#DBF6EF;
+    --cream:#FFF8F1; --card:#FFFFFF;
+    --ink:#2A3140; --muted:#6E7686; --line:#F0E2D4; --red:#D2544E; --red-soft:#FCEAEA;
+    --shadow:0 4px 18px rgba(24,42,78,.07); --shadow-lg:0 14px 40px rgba(24,42,78,.13);
+    --r:18px;
+    --display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+    --body:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    --mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:var(--body); color:var(--ink);
+    background:radial-gradient(1100px 480px at 88% -8%, #FFEFE2 0%, transparent 60%),radial-gradient(900px 420px at -6% 6%, var(--mint-soft) 0%, transparent 55%),var(--cream);
+    line-height:1.8; -webkit-font-smoothing:antialiased; letter-spacing:.01em}
+  .wrap{max-width:980px; margin:0 auto; padding:0 20px}
+
+  header.site{padding:28px 0 6px}
+  .brandrow{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .badge{display:inline-flex; align-items:center; gap:7px; background:#fff; border:1.5px solid var(--line); padding:5px 13px; border-radius:999px; font-family:var(--display); font-weight:700; font-size:13px; color:var(--navy); box-shadow:var(--shadow)}
+  .badge .dot{width:8px; height:8px; border-radius:50%; background:var(--orange)}
+  .tagline{font-family:var(--display); font-size:12.5px; color:var(--muted); font-weight:500}
+
+  .hero{margin-top:18px; background:var(--card); border:1.5px solid var(--line); border-radius:24px; padding:28px 30px; box-shadow:var(--shadow-lg); position:relative; overflow:hidden}
+  .hero::after{content:"🍜"; position:absolute; right:-10px; bottom:-22px; font-size:110px; opacity:.06; transform:rotate(-8deg)}
+  .kicker{font-family:var(--display); font-weight:700; letter-spacing:.15em; font-size:12px; color:var(--orange-deep); text-transform:uppercase; margin:0 0 9px}
+  h1.title{font-family:var(--display); font-weight:900; color:var(--navy); font-size:clamp(22px,3.8vw,31px); line-height:1.35; margin:0}
+  h1.title .hl{background:linear-gradient(transparent 62%, #FFD9BE 62%); padding:0 .1em}
+  .lede{font-size:14.5px; color:var(--navy-2); margin:12px 0 0; max-width:64ch}
+
+  nav.tabs{position:sticky; top:0; z-index:30; background:rgba(255,248,241,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); margin-top:20px; padding:10px 0; border-bottom:1.5px solid var(--line)}
+  .tabs-inner{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none}
+  .tabs-inner::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto; border:1.5px solid var(--line); background:#fff; color:var(--navy-2); font-family:var(--display); font-weight:700; font-size:13.5px; padding:9px 15px; border-radius:999px; cursor:pointer; transition:.18s; white-space:nowrap}
+  .tab:hover{border-color:var(--orange); color:var(--orange-deep)}
+  .tab.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+
+  main{padding:26px 0 70px}
+  section.panel{display:none; animation:fade .35s ease}
+  section.panel.active{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .panel-head{margin-bottom:16px}
+  .panel-head .eyebrow{font-family:var(--display); font-weight:700; font-size:12px; letter-spacing:.12em; color:var(--orange-deep); text-transform:uppercase}
+  .panel-head h2{font-family:var(--display); font-weight:900; color:var(--navy); font-size:23px; margin:5px 0 6px}
+  .panel-head p{margin:0; color:var(--muted); font-size:14px}
+
+  .card{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:20px; box-shadow:var(--shadow); margin-bottom:16px}
+  .card h3{font-family:var(--display); font-weight:900; color:var(--navy); font-size:16px; margin:0 0 4px; display:flex; align-items:center; gap:8px}
+  .card .hint{font-size:12.5px; color:var(--muted); margin:0 0 14px}
+  .field{margin-bottom:14px}
+  .field label{display:block; font-family:var(--display); font-weight:700; color:var(--navy); font-size:13.5px; margin-bottom:5px}
+  .field label .req{color:var(--orange-deep); font-size:11px; margin-left:6px}
+  .field input, .field textarea, .field select{width:100%; padding:11px 13px; border:1.5px solid var(--line); border-radius:11px; font-family:var(--body); font-size:14px; background:#fff; resize:vertical}
+  .field textarea{min-height:62px; line-height:1.6}
+  .field input:focus, .field textarea:focus, .field select:focus{outline:none; border-color:var(--orange)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+
+  table.evt{width:100%; border-collapse:collapse; margin-top:4px}
+  table.evt th{font-family:var(--display); font-size:12px; color:var(--navy-2); text-align:left; padding:6px 8px; border-bottom:1.5px solid var(--line)}
+  table.evt td{padding:5px 6px; vertical-align:top}
+  table.evt input, table.evt select{padding:9px 10px; font-size:13px}
+  .delrow{border:none; background:var(--red-soft); color:var(--red); border-radius:8px; width:30px; height:34px; cursor:pointer; font-size:16px}
+  .addrow{margin-top:8px; background:#fff; border:1.5px dashed var(--line); color:var(--navy-2); border-radius:10px; padding:9px 14px; font-family:var(--display); font-weight:700; font-size:13px; cursor:pointer}
+  .addrow:hover{border-color:var(--orange); color:var(--orange-deep)}
+
+  .btn{font-family:var(--display); font-weight:700; font-size:14px; border:none; cursor:pointer; padding:12px 20px; border-radius:999px; transition:.18s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary{background:var(--orange); color:#fff; box-shadow:0 6px 16px rgba(255,122,47,.3)}
+  .btn-primary:hover{background:var(--orange-deep); transform:translateY(-2px)}
+  .btn-primary:disabled{background:#E7CFBE; cursor:wait; transform:none; box-shadow:none}
+  .btn-ghost{background:#fff; color:var(--navy); border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--orange); color:var(--orange-deep)}
+  .btn-mint{background:var(--mint); color:#fff}
+  .btn-mint:hover{background:var(--mint-deep); transform:translateY(-2px)}
+  .dl-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+  .warn{background:var(--red-soft); border:1.5px solid #F0B6B3; border-radius:12px; padding:13px 16px; font-size:13.5px; color:#9A322E; margin:14px 0; display:none}
+  .warn.show{display:block}
+  .warn b{color:var(--red)}
+  .ai-note{background:var(--mint-soft); border:1.5px solid #C2EBE1; border-radius:12px; padding:12px 15px; font-size:13px; color:var(--navy-2); margin:14px 0}
+  .ai-note b{color:var(--mint-deep)}
+  .status{margin-top:10px; font-size:13px; color:var(--navy-2); min-height:18px}
+  .spinner{display:inline-block; width:15px; height:15px; border:2.5px solid var(--orange-soft); border-top-color:var(--orange); border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* anti-pattern */
+  .anti{background:#fff; border:1.5px solid var(--line); border-radius:13px; padding:14px 16px; margin-bottom:9px; box-shadow:var(--shadow); display:flex; gap:12px; align-items:center}
+  .anti .q{flex:1; font-size:14px}
+  .anti .yn{display:flex; gap:6px}
+  .anti .yn button{border:1.5px solid var(--line); background:#fff; border-radius:9px; padding:7px 13px; font-family:var(--display); font-weight:700; font-size:13px; cursor:pointer; color:var(--navy-2)}
+  .anti .yn button.yes.on{background:var(--red); color:#fff; border-color:var(--red)}
+  .anti .yn button.no.on{background:var(--mint); color:#fff; border-color:var(--mint)}
+  .signal{background:#fff; border:2px solid var(--line); border-radius:var(--r); padding:18px; text-align:center; margin-top:8px; font-family:var(--display); font-weight:900; font-size:17px; color:var(--navy)}
+  .signal.danger{border-color:var(--red); color:var(--red); background:var(--red-soft)}
+  .signal.ok{border-color:var(--mint); color:var(--mint-deep); background:var(--mint-soft)}
+
+  /* learn */
+  .lcard{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:18px 20px; margin-bottom:13px; box-shadow:var(--shadow)}
+  .lcard h3{font-family:var(--display); font-weight:900; color:var(--navy); font-size:16px; margin:0 0 7px}
+  .lcard p{margin:0 0 6px; font-size:14px}
+  .ramen{background:var(--orange-soft); border-radius:10px; padding:10px 13px; font-size:13.5px; color:#9A3B12; margin-top:6px}
+  .ptab{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:6px 0}
+  .pcell{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:13px; box-shadow:var(--shadow)}
+  .pcell b{font-family:var(--display); color:var(--orange-deep); font-size:15px}
+  .pcell span{display:block; font-size:12.5px; color:var(--navy-2); margin-top:4px}
+
+  /* client kit */
+  .principles{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 2px}
+  .principle{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:11px 14px; box-shadow:var(--shadow); font-size:13.5px}
+  .principle .pn{font-family:var(--display); font-weight:900; color:var(--orange-deep); margin-right:6px}
+  .scene{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:16px 19px; margin-bottom:13px; box-shadow:var(--shadow)}
+  .scene h4{font-family:var(--display); font-weight:900; color:var(--navy); font-size:15.5px; margin:0 0 11px; display:flex; align-items:center; gap:9px}
+  .scene .sc-no{background:var(--orange); color:#fff; width:25px; height:25px; border-radius:7px; display:grid; place-items:center; font-size:13px; flex:0 0 auto}
+  .ngok{border-radius:11px; padding:11px 13px; margin-bottom:8px; font-size:14px; line-height:1.75}
+  .ng{background:#FCEEEE; border:1.5px solid #F2C9C7}
+  .ng b{color:var(--red)}
+  .ok{background:var(--mint-soft); border:1.5px solid #C2EBE1; position:relative; padding-right:78px}
+  .ok b{color:var(--mint-deep)}
+  .ok .copyp{position:absolute; top:10px; right:10px; background:#fff; border:1.5px solid #BCE6DC; border-radius:8px; padding:5px 11px; font-family:var(--display); font-weight:700; font-size:11.5px; color:var(--mint-deep); cursor:pointer}
+  .ok .copyp:hover{background:var(--mint); color:#fff}
+  .point{font-size:12.5px; color:var(--navy-2); background:#FBFAF7; border-radius:8px; padding:8px 12px; border-left:3px solid var(--orange)}
+  .rtable{width:100%; border-collapse:collapse; background:#fff; font-size:13px; min-width:560px}
+  .rtable th{background:var(--navy); color:#fff; font-family:var(--display); font-weight:700; font-size:12px; padding:9px 11px; text-align:left}
+  .rtable td{padding:9px 11px; border-top:1px solid var(--line); vertical-align:top}
+  .rtable tr:nth-child(even) td{background:#FBFAF7}
+  .cat{font-family:var(--display); font-weight:700; color:var(--orange-deep); font-size:12px; white-space:nowrap}
+  .agrow{display:flex; gap:11px; align-items:center; padding:9px 2px; border-bottom:1px dashed var(--line)}
+  .agrow .tm{font-family:var(--mono); font-size:12px; color:var(--muted); width:44px; flex:0 0 auto}
+  .agrow .tp{flex:1; font-size:14px; color:var(--navy)}
+  .agrow .mst{font-size:11px; font-weight:700; color:var(--orange-deep); background:var(--orange-soft); padding:2px 9px; border-radius:6px; white-space:nowrap}
+  .must3{background:linear-gradient(180deg,#FFF,#FFFCF8); border:2px solid var(--orange); border-radius:var(--r); padding:15px 18px; margin:0 0 16px}
+  .must3 b{font-family:var(--display); color:var(--orange-deep)}
+  /* checklist */
+  .cl-top{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:18px 20px; margin-bottom:16px; box-shadow:var(--shadow)}
+  .cl-top .lab{display:flex; justify-content:space-between; font-family:var(--display); font-weight:700; font-size:13.5px; color:var(--navy); margin-bottom:8px}
+  .prog{height:10px; background:#EFE6DC; border-radius:999px; overflow:hidden}
+  .prog>i{display:block; height:100%; background:linear-gradient(90deg,var(--orange),var(--mint)); width:0; transition:width .4s}
+  .clstep{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:16px 19px; margin-bottom:13px; box-shadow:var(--shadow)}
+  .clstep .sh{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px}
+  .clstep .sh b{font-family:var(--display); font-weight:900; color:var(--navy); font-size:16px}
+  .clstep .sh .cnt{font-family:var(--display); font-weight:700; font-size:12.5px; color:var(--mint-deep); background:var(--mint-soft); padding:3px 11px; border-radius:999px}
+  .clitem{display:flex; gap:11px; align-items:flex-start; padding:8px 10px; border-radius:10px; cursor:pointer; transition:.12s; font-size:14px}
+  .clitem:hover{background:#FBFAF7}
+  .clitem .box{flex:0 0 auto; width:21px; height:21px; border:2px solid var(--line); border-radius:6px; margin-top:2px; display:grid; place-items:center; font-size:13px; color:#fff; transition:.12s}
+  .clitem.done .box{background:var(--mint); border-color:var(--mint)}
+  .clitem.done{color:var(--muted); text-decoration:line-through}
+  /* mode + save bar */
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px; padding-top:14px; border-top:1.5px dashed var(--line)}
+  .modeseg{display:inline-flex; gap:4px; background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:4px}
+  .modeseg button{border:none; background:none; font-family:var(--display); font-weight:700; font-size:12.5px; padding:6px 13px; border-radius:999px; cursor:pointer; color:var(--navy-2)}
+  .modeseg button.on{background:var(--navy); color:#fff}
+  .modeseg button.on.ai{background:var(--mint-deep)}
+  .savebtns{display:flex; gap:7px; flex-wrap:wrap; margin-left:auto}
+  .minibtn{border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:6px 13px; font-family:var(--display); font-weight:700; font-size:12.5px; cursor:pointer; color:var(--navy-2)}
+  .minibtn:hover{border-color:var(--orange); color:var(--orange-deep)}
+  .savehint{flex-basis:100%; font-size:11.5px; color:var(--muted); margin-top:2px}
+  .ai-only{display:none}
+  body.aimode .ai-only{display:block}
+  body.aimode .ai-only-inline{display:inline-flex}
+  /* harness */
+  .hk-bars{display:flex; gap:22px; align-items:flex-end; height:150px; margin:14px 0 4px; padding:0 8px}
+  .hk-bar{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%}
+  .hk-bar .col{width:100%; max-width:96px; border-radius:11px 11px 0 0; color:#fff; font-family:var(--display); font-weight:900; font-size:17px; text-align:center; padding-top:8px; transition:height 1s cubic-bezier(.2,.8,.2,1)}
+  .hk-bar.b .col{background:#B9C2D4} .hk-bar.a .col{background:var(--orange)}
+  .hk-bar .lab{margin-top:8px; font-size:12px; color:var(--navy-2); font-weight:700; text-align:center}
+  .hk-arrow{align-self:center; font-family:var(--display); font-weight:900; font-size:24px; color:var(--orange-deep)}
+  .comp6{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:6px 0}
+  .c6{background:#fff; border:1.5px solid var(--line); border-radius:13px; padding:13px; box-shadow:var(--shadow); cursor:pointer; transition:.15s}
+  .c6:hover{border-color:var(--orange); transform:translateY(-2px)}
+  .c6 .sy{font-family:var(--display); font-weight:900; color:var(--orange-deep); font-size:20px}
+  .c6 .nm{font-family:var(--display); font-weight:700; color:var(--navy); font-size:13.5px; margin-top:2px}
+  .c6 .rs{font-size:11.5px; color:var(--muted); margin-top:4px}
+  .c6 .dd{display:none; font-size:13px; color:var(--navy-2); margin-top:8px; padding-top:8px; border-top:1px solid var(--line)}
+  .c6.open{border-color:var(--orange); background:#FFFCF9}
+  .c6.open .dd{display:block}
+  .prio2{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px}
+  .prio2 .p{font-family:var(--display); font-weight:900; border-radius:11px; padding:9px 15px; font-size:13.5px; color:#fff}
+  .prio2 .p.h{background:var(--orange)} .prio2 .p.pr{background:var(--navy-2)} .prio2 .p.m{background:#9AA3B5} .prio2 .gt{color:var(--muted); font-weight:900}
+  /* playbook */
+  .pipe{display:flex; gap:6px; flex-wrap:wrap; align-items:stretch; margin:6px 0 4px}
+  .pstep{flex:1; min-width:120px; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:11px; box-shadow:var(--shadow); text-align:center}
+  .pstep b{font-family:var(--display); color:var(--navy); font-size:13px; display:block}
+  .pstep span{font-size:11px; color:var(--muted)}
+  .pstep .file{font-family:var(--mono); font-size:10px; color:var(--orange-deep); margin-top:3px; display:block}
+  .parrow{align-self:center; color:var(--muted); font-weight:900}
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:11px 20px; border-radius:999px; font-family:var(--display); font-weight:700; font-size:13.5px; opacity:0; pointer-events:none; transition:.25s; z-index:90}
+  .toast.show{opacity:1}
+  footer{border-top:1.5px solid var(--line); padding:24px 0 50px; text-align:center; color:var(--muted); font-size:12.5px}
+  footer .sig{font-family:var(--display); font-weight:700; color:var(--navy-2)}
+  @media(max-width:560px){ .hero{padding:24px 20px} .grid2{grid-template-columns:1fr} .ptab{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="site">
+    <div class="brandrow">
+      <span class="badge"><span class="dot"></span>うさうさ研修工房</span>
+      <span class="tagline">面白きこともなき世を面白く</span>
+    </div>
+    <div class="hero">
+      <p class="kicker">PoC Template Generator</p>
+      <h1 class="title">PoC進め方 <span class="hl">テンプレート</span>・ジェネレーター 🐰</h1>
+      <p class="lede">案件の情報を入れると、<b>PoC計画書・評価項目シート・アンチパターン診断</b>を1つのExcel（.xlsx）に生成。Word(.docx)・Notion用Markdownでも出力。PoCの鉄則どおり、<b>達成基準と撤退ラインを先に決める</b>作りです。</p>
+      <div class="toolbar">
+        <span style="font-family:var(--display);font-weight:700;font-size:12.5px;color:var(--muted)">モード：</span>
+        <div class="modeseg" id="modeSeg">
+          <button class="on" data-m="local">🔌 ローカルのみ</button>
+          <button class="ai" data-m="ai">✨ AIを使う</button>
+        </div>
+        <div class="savebtns">
+          <button class="minibtn" id="saveBtn">💾 一時保存</button>
+          <button class="minibtn" id="restoreBtn">↩️ 復元</button>
+          <button class="minibtn" id="clearBtn">🗑️ クリア</button>
+        </div>
+        <div class="savehint" id="saveHint"></div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<nav class="tabs">
+  <div class="wrap">
+    <div class="tabs-inner">
+      <button class="tab active" data-t="gen">📝 テンプレを作る</button>
+      <button class="tab" data-t="check">✅ 進め方チェックリスト</button>
+      <button class="tab" data-t="anti">🚦 アンチパターン診断</button>
+      <button class="tab" data-t="phrases">💬 フレーズ集</button>
+      <button class="tab" data-t="kickoff">🤝 キックオフ会議</button>
+      <button class="tab" data-t="dispute">🛡️ もめ防止</button>
+      <button class="tab" data-t="pack">📦 ひな形パック</button>
+      <button class="tab" data-t="harness">🧠 ハーネス学習</button>
+      <button class="tab" data-t="learn">📖 PoC早わかり</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+  <!-- GENERATOR -->
+  <section class="panel active" id="panel-gen">
+    <div class="card">
+      <h3>① 案件の基本</h3>
+      <div class="grid2">
+        <div class="field"><label>案件名</label><input id="f_title" placeholder="（例）営業部向け 議事録自動生成AIの導入可否検証"></div>
+        <div class="field"><label>作成者 / 日付</label><input id="f_author" placeholder="うさうさ研修工房 ／ 2026-06-12"></div>
+      </div>
+      <div class="field"><label>関係者・体制</label><input id="f_team" placeholder="主担当：◯◯／技術：◯◯／利用部門：営業部◯名／判断者：◯◯"></div>
+    </div>
+
+    <div class="card">
+      <h3>② 計画（ここで成否の8割が決まります）</h3>
+      <p class="hint">空欄でも生成できますが、達成基準と撤退ラインは“先に”決めるのが鉄則です。</p>
+      <div class="field"><label>目的・ゴール（Why × What）<span class="req">必須級</span></label><textarea id="f_goal" placeholder="何を確かめるか／達成ライン。（例）現行の議事録作成（1件45分）をAIで50%以上短縮でき、実用に耐える精度かを判断する。"></textarea></div>
+      <div class="field"><label>スコープ（やらないことも明記）</label><textarea id="f_scope" placeholder="（例）対象は定例会議の音声のみ。多言語・専門用語辞書は対象外。"></textarea></div>
+      <div class="field"><label>実施内容・手順</label><textarea id="f_method" placeholder="（例）過去20件の会議音声でAI要約を生成→人手の議事録と比較採点。"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>想定リスク・予算上限</label><textarea id="f_risk" placeholder="（例）音声認識精度が低い可能性。予算上限：30万円 / 工数：5人日。"></textarea></div>
+        <div class="field"><label>環境・システム構成</label><textarea id="f_env" placeholder="（例）クラウドAPI利用、社内検証用アカウント、本番データはマスキング。"></textarea></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>スケジュール</label><textarea id="f_sched" placeholder="（例）準備3日／実施5日／評価2日（計2週間）。"></textarea></div>
+        <div class="field"><label>判断ルート</label><textarea id="f_route" placeholder="（例）評価結果を◯◯が取りまとめ、部長レビューでGo/No-Go判断。"></textarea></div>
+      </div>
+      <div class="field"><label>撤退判断ライン（ここを下回ったら中止）<span class="req">必須級</span></label><textarea id="f_retreat" placeholder="（例）時間短縮が20%未満、または正確性が平均2.5未満なら撤退。"></textarea></div>
+    </div>
+
+    <div class="card">
+      <h3>③ 評価項目シート</h3>
+      <p class="hint">観点（PoV=欲しい人いる？／PoT=作れる？／PoB=儲かる？）と達成基準を1行ずつ。判定（○/△/×）と達成率は、できあがったExcelで自動計算されます。</p>
+      <table class="evt">
+        <thead><tr><th style="width:34%">評価項目</th><th style="width:24%">観点</th><th style="width:36%">達成基準</th><th></th></tr></thead>
+        <tbody id="evtBody"></tbody>
+      </table>
+      <button class="addrow" id="addEvt">＋ 評価項目を追加</button>
+      <div class="ai-note ai-only" style="margin-top:14px">💡 <b>AIで達成基準・評価項目を提案</b>（任意）。Claudeのアーティファクト内でのみ動きます。生成・ダウンロードはAIなしで動きます。
+        <div style="margin-top:9px"><button class="btn btn-mint" id="aiSuggest">目的から評価項目を提案してもらう 🐰</button></div>
+      </div>
+    </div>
+
+    <div class="warn" id="warnBox"></div>
+
+    <div class="card">
+      <h3>④ 生成する</h3>
+      <div class="dl-row">
+        <button class="btn btn-primary" id="dlXlsx">Excel(.xlsx)を生成・ダウンロード</button>
+        <button class="btn btn-primary" id="dlWord">Word(.docx)で計画書を出力</button>
+        <button class="btn btn-ghost" id="copyMd">Markdownをコピー（Notion貼付）</button>
+        <button class="btn btn-ghost" id="dlCsv">CSVで保存（オフライン用）</button>
+      </div>
+      <div id="memoBox" style="display:none; margin-top:12px; background:#FBFAF7; border:1.5px dashed var(--line); border-radius:12px; padding:12px 15px; font-size:13px; color:var(--navy-2)"></div>
+      <div class="status" id="genStatus"></div>
+    </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section class="panel" id="panel-check">
+    <div class="panel-head">
+      <div class="eyebrow">Checklist — 進め方</div>
+      <h2>PoC進め方チェックリスト</h2>
+      <p>計画 → 実行 → 評価を、着手前から順にチェック。状態はExcel・Markdownにも書き出せます。</p>
+    </div>
+    <div class="cl-top">
+      <div class="lab"><span>全体の進捗</span><span id="clPct">0 / 21（0%）</span></div>
+      <div class="prog"><i id="clBar"></i></div>
+      <div style="font-size:12.5px; color:var(--muted); margin-top:8px">🐰 進む・やめるを根拠で決められたら、そのPoCは成功です。 ／ ⚠️ アンチパターン診断は <b>🚦タブ</b> でチェックできます。</div>
+    </div>
+    <div id="clList"></div>
+    <div class="dl-row" style="margin-top:6px">
+      <button class="btn btn-ghost" id="clReset">チェックをリセット</button>
+      <button class="btn btn-ghost" id="clCopy">チェックリストをコピー</button>
+    </div>
+  </section>
+
+  <!-- ANTI-PATTERN -->
+  <section class="panel" id="panel-anti">
+    <div class="panel-head">
+      <div class="eyebrow">Self-check — 沼にはまっていないか</div>
+      <h2>PoCアンチパターン診断</h2>
+      <p>着手前と途中で。「はい（危険信号）」が1つでもあれば、計画を見直しましょう。</p>
+    </div>
+    <div id="antiList"></div>
+    <div class="signal ok" id="antiSignal">🟢 いまのところ青信号。このまま計画を固めましょう。</div>
+    <div class="dl-row" style="margin-top:12px"><button class="btn btn-ghost" id="diagToMemo">この診断結果を計画書のメモ欄へ流し込む →</button></div>
+  </section>
+
+  <!-- PHRASES -->
+  <section class="panel" id="panel-phrases">
+    <div class="panel-head">
+      <div class="eyebrow">Client — もめない言い方</div>
+      <h2>クライアント対応フレーズ集</h2>
+      <p>つまずきやすい8場面の「ありがちNG」と「おすすめの言い方」。OKはそのままコピーできます。</p>
+    </div>
+    <div class="card"><h3>🔑 もめない為の7原則</h3><div class="principles" id="principleList"></div></div>
+    <div id="sceneList"></div>
+    <div class="ai-note">🐰 もめない秘訣はテクニックより「<b>先に決めて・文字に残して・早めに共有</b>」の3つ。言いにくいことほど、やわらかい言葉と事実の数字をセットで。<br><span style="font-size:11.5px">※契約・法務に関わる事項は社内の正式ルートをご確認ください。</span></div>
+  </section>
+
+  <!-- KICKOFF -->
+  <section class="panel" id="panel-kickoff">
+    <div class="panel-head">
+      <div class="eyebrow">Kickoff — 初回でもめの芽を摘む</div>
+      <h2>初回キックオフ会議テンプレ</h2>
+      <p>PoCのもめ事はほぼ初回で防げます。アジェンダ → ★3合意 → 当日中に議事録。</p>
+    </div>
+    <div class="must3">⭐ <b>初回で必ず握る3点（★合意必須）</b>：③ゴール・成功基準（数値）／④スコープ（やる・やらない）／⑤撤退ライン。<br><span style="font-size:12.5px; color:var(--muted)">＋ 意思決定者（Go/No-Goを出す人）と利用部門を初回から同席。「聞いてない」を生まない土台です。</span></div>
+    <div class="card"><h3>🕐 アジェンダ（目安60分）</h3><div id="agendaList"></div></div>
+    <div class="card">
+      <h3>✅ 会議後チェック（クロージング前）</h3>
+      <p class="hint">全部 ☑ なら、初回会議としては満点です🐰</p>
+      <div id="koCheckList"></div>
+    </div>
+    <div class="dl-row"><button class="btn btn-ghost" id="koCopy">議事録テンプレをコピー（Markdown）</button></div>
+  </section>
+
+  <!-- DISPUTE -->
+  <section class="panel" id="panel-dispute">
+    <div class="panel-head">
+      <div class="eyebrow">Prevent — もめ防止の事前準備</div>
+      <h2>ヒアリング質問リスト＆もめない事前準備</h2>
+      <p>着手前にクライアントへ確認し、もめる原因を先に潰します。</p>
+    </div>
+    <div class="card"><h3>📝 ヒアリング質問リスト</h3><div style="overflow-x:auto"><table class="rtable" id="hearingTbl"></table></div></div>
+    <div class="card"><h3>🛡️ もめない事前準備（早見表）</h3><div style="overflow-x:auto"><table class="rtable" id="preventTbl"></table></div></div>
+    <div class="card">
+      <h3>📥 クライアント対応キットを出力</h3>
+      <p class="hint">使い方・ヒアリング質問・クライアント版チェックリスト・もめない事前準備・フレーズ集・キックオフ会議テンプレを1つのExcelに（実務テンプレとは別ファイル）。</p>
+      <div class="dl-row">
+        <button class="btn btn-primary" id="dlKit">クライアント対応キット(.xlsx)をDL</button>
+        <button class="btn btn-ghost" id="copyKitMd">フレーズ集＋キックオフをMarkdownでコピー</button>
+      </div>
+      <div class="status" id="kitStatus"></div>
+    </div>
+  </section>
+
+  <!-- PACK -->
+  <section class="panel" id="panel-pack">
+    <div class="panel-head">
+      <div class="eyebrow">Playbook — テンプレでしくみ化</div>
+      <h2>PoC実務ひな形パック</h2>
+      <p>1件のPoCを「起案 → 計画 → 管理・評価 → 報告 → 横展開」に乗せる。各段階のひな形を埋めるだけ。</p>
+    </div>
+    <div class="card">
+      <h3>🔁 PoCパイプライン</h3>
+      <div class="pipe">
+        <div class="pstep"><b>①起案</b><span>一枚メモ</span><span class="file">.md / 下記</span></div><div class="parrow">→</div>
+        <div class="pstep"><b>②計画</b><span>計画書</span><span class="file">Word</span></div><div class="parrow">→</div>
+        <div class="pstep"><b>③管理・評価</b><span>評価表</span><span class="file">Excel</span></div><div class="parrow">→</div>
+        <div class="pstep"><b>④報告</b><span>提案/報告</span><span class="file">PPT</span></div><div class="parrow">→</div>
+        <div class="pstep"><b>⑤横展開</b><span>事例カード</span><span class="file">.md / 下記</span></div>
+      </div>
+      <p class="hint" style="margin-top:10px">②計画＝この画面の「📝テンプレを作る」＋「Word出力」、③管理・評価＝「Excel生成」。①起案と⑤横展開のひな形は下に用意しています。</p>
+    </div>
+    <div class="card">
+      <h3>💡 しくみ化6原則</h3>
+      <div id="genrokuList"></div>
+    </div>
+    <div class="card">
+      <h3>📝 ①一枚起案メモ（5分で書ける）</h3>
+      <div class="tphead" style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn btn-ghost" id="copyKian" style="padding:8px 16px;font-size:13px">ひな形をコピー</button></div>
+      <pre id="kianBox" style="margin:0;font-family:var(--mono);font-size:13px;line-height:1.8;white-space:pre-wrap;background:#FBFAF7;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px"></pre>
+    </div>
+    <div class="card">
+      <h3>🗂️ ⑤成功事例カード（横展開）</h3>
+      <div class="tphead" style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn btn-ghost" id="copyJirei" style="padding:8px 16px;font-size:13px">ひな形をコピー</button></div>
+      <pre id="jireiBox" style="margin:0;font-family:var(--mono);font-size:13px;line-height:1.8;white-space:pre-wrap;background:#FBFAF7;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px"></pre>
+    </div>
+    <div class="dl-row"><button class="btn btn-primary" id="dlPlaybookMd">起案メモ＋事例カードをMarkdownで保存</button></div>
+  </section>
+
+  <!-- HARNESS -->
+  <section class="panel" id="panel-harness">
+    <div class="panel-head">
+      <div class="eyebrow">Learn — ハーネスエンジニアリング</div>
+      <h2>AIエージェントは「足場（ハーネス）」で決まる</h2>
+      <p>PoCで「AIを試す」とき、結果を左右するのはモデルよりハーネス。Agent = モデル + ハーネス（H=E,T,C,S,L,V）。</p>
+    </div>
+    <div class="card">
+      <h3>🔑 まず驚く：モデルを変えず、足場だけ変えた</h3>
+      <div class="hk-bars">
+        <div class="hk-bar b"><div class="col" id="hkB" style="height:10%">6.7%</div><div class="lab">変更前</div></div>
+        <div class="hk-arrow">→</div>
+        <div class="hk-bar a"><div class="col" id="hkA" style="height:10%">68.3%</div><div class="lab">変更後（約10倍）</div></div>
+      </div>
+      <p class="hint" style="text-align:center">編集ツールの形式だけ変更（モデル不変）。出典：Meng et al. 2026サーベイ。<b style="color:var(--orange-deep)">※査読前プレプリント</b>のため数値は実証例として扱う。</p>
+    </div>
+    <div class="card">
+      <h3>🧩 ハーネスの6成分 H=(E,T,C,S,L,V)</h3>
+      <p class="hint">記号をタップで詳細。不具合も改善も「どの成分か」に切り分けて考えられるのが利点。</p>
+      <div class="comp6" id="comp6"></div>
+    </div>
+    <div class="card">
+      <h3>🔧 直す順番（介入の優先順位）</h3>
+      <div class="prio2"><span class="p h">① ハーネス（E/T/C/S/L/V）</span><span class="gt">→</span><span class="p pr">② プロンプト</span><span class="gt">→</span><span class="p m">③ モデル</span></div>
+      <p class="hint" style="margin-top:8px">モデル変更は最後（コスト大・効果不確実）。PoCでも「足場 → 指示 → モデル」。観測→切り分け→介入→評価→恒久化で回す。</p>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="panel" id="panel-learn">
+    <div class="panel-head">
+      <div class="eyebrow">Reference — PoCとは</div>
+      <h2>PoC早わかり（うさうさラーメン店で）</h2>
+      <p>WHY → WHAT → HOW の順で。後輩に説明できるところまで。</p>
+    </div>
+    <div class="lcard">
+      <h3>WHAT：PoCとは</h3>
+      <p>新しく持ち込むアイデアや技術が、<b>本当に実現できるのか・効果があるのか</b>を、必要最小限の規模で確かめる検証作業（概念実証）。</p>
+      <div class="ramen">🍜 全国100店舗を出す前に、試作キッチンで新スープを1杯だけ作って「同じ味で作れる？お客さんは気に入る？利益は出る？」を確かめる――この“1杯の味見”がPoC。</div>
+    </div>
+    <div class="lcard">
+      <h3>WHY：なぜやるのか</h3>
+      <p>①失敗リスクを抑える ②ムダなコストを削る ③見積もり精度を上げる ④出資・協力を得やすくする。この4つのどれにもつながらないPoCは、目的を見失っているサイン。</p>
+    </div>
+    <div class="lcard">
+      <h3>何を確かめる？ PoV / PoT / PoB</h3>
+      <div class="ptab">
+        <div class="pcell"><b>PoV 価値</b><span>欲しい人いる？まずここから確かめるのがコツ。</span></div>
+        <div class="pcell"><b>PoT 技術</b><span>うちの環境で作れる？量産できる？</span></div>
+        <div class="pcell"><b>PoB 事業</b><span>この値段で売って黒字になる？</span></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:4px 0 0">技術的に作れても「誰も欲しくなかった」がいちばん悲しい結末。だから PoV →（PoT・PoB）の順。</p>
+    </div>
+    <div class="lcard">
+      <h3>HOW：3ステップ</h3>
+      <p><b>① 計画</b>：ゴールと達成基準を“先に”固める（成否の8割）。撤退ラインも先に。<br>
+      <b>② 実行</b>：本番に近い環境で小さく速く。根拠（ログ・キャプチャ）を残す。Think Big, Start Small。<br>
+      <b>③ 評価</b>：達成基準と照らして判定 → 進む / やめる を根拠で決める。「ダメだった」も立派な成果。</p>
+    </div>
+    <div class="lcard">
+      <h3>🐰 ひとこと</h3>
+      <p>PoCで大事なのは「動いたか」ではなく「<b>進むか・やめるかを、根拠を持って決められたか</b>」。怖い橋を渡る前に、小石を投げて深さを測る。</p>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="sig">🐰 うさうさ先生 ／ うさうさ研修工房</div>
+    <div style="margin-top:6px">PoC進め方テンプレート・ジェネレーター｜既存テンプレ（計画書／評価項目／アンチパターン診断）準拠・オフライン対応</div>
+    <div style="margin-top:6px; font-size:11.5px">面白きこともなき世を面白く（高杉晋作）</div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   うさうさ研修工房 — PoC Template Generator
+   既存Excelテンプレ（使い方/PoC計画書/評価項目シート/アンチパターン診断）に準拠
+   offline-first / vanilla JS / AI-optional / .xlsx は SheetJS をCDNで遅延読込
+   ============================================================ */
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900);}
+
+/* tabs */
+const tabIds={gen:'panel-gen',check:'panel-check',anti:'panel-anti',phrases:'panel-phrases',kickoff:'panel-kickoff',dispute:'panel-dispute',pack:'panel-pack',harness:'panel-harness',learn:'panel-learn'};
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');
+  Object.values(tabIds).forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(tabIds[t.dataset.t]).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});
+}));
+
+/* ---------- evaluation rows ---------- */
+const KANTEN=['PoV/価値','PoT/技術','PoB/事業'];
+const evtBody=document.getElementById('evtBody');
+function addEvtRow(item='',kanten='PoV/価値',kijun=''){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td><input class="ev-item" placeholder="（例）議事録作成の所要時間" value="${item.replace(/"/g,'&quot;')}"></td>
+    <td><select class="ev-kan">${KANTEN.map(k=>`<option ${k===kanten?'selected':''}>${k}</option>`).join('')}</select></td>
+    <td><input class="ev-kijun" placeholder="（例）現行45分→50%以上短縮" value="${kijun.replace(/"/g,'&quot;')}"></td>
+    <td><button class="delrow" title="削除">×</button></td>`;
+  tr.querySelector('.delrow').addEventListener('click',()=>tr.remove());
+  evtBody.appendChild(tr);
+}
+document.getElementById('addEvt').addEventListener('click',()=>addEvtRow());
+addEvtRow('議事録作成の所要時間','PoB/事業','現行45分→50%以上短縮');
+addEvtRow('要約の正確性','PoT/技術','5段階評価で平均3.5以上');
+addEvtRow('利用者の使いやすさ','PoV/価値','利用部門5名中4名が「使いたい」');
+
+/* ---------- gather state ---------- */
+function val(id){return document.getElementById(id).value.trim();}
+function gather(){
+  const items=[...evtBody.querySelectorAll('tr')].map(tr=>({
+    item:tr.querySelector('.ev-item').value.trim(),
+    kan:tr.querySelector('.ev-kan').value,
+    kijun:tr.querySelector('.ev-kijun').value.trim()
+  })).filter(r=>r.item||r.kijun);
+  return {
+    title:val('f_title'), author:val('f_author'), team:val('f_team'),
+    goal:val('f_goal'), scope:val('f_scope'), method:val('f_method'),
+    risk:val('f_risk'), env:val('f_env'), sched:val('f_sched'), route:val('f_route'),
+    retreat:val('f_retreat'), items
+  };
+}
+function checkWarn(s){
+  const miss=[];
+  if(!s.goal) miss.push('目的・ゴール（Why×What）');
+  if(!s.retreat) miss.push('撤退判断ライン');
+  if(!s.items.length || !s.items.some(i=>i.kijun)) miss.push('評価項目の達成基準');
+  const w=document.getElementById('warnBox');
+  if(miss.length){ w.innerHTML=`🚩 <b>PoC沼の危険信号：</b> ${miss.join('、')} がまだ空欄です。PoCは「達成基準と撤退ラインを先に決める」のが鉄則。空欄のままでも生成できますが、先に埋めるのがおすすめです🐰`; w.classList.add('show'); }
+  else w.classList.remove('show');
+  return miss;
+}
+
+/* ---------- build AOA (shared by xlsx / csv / md) ---------- */
+function planRows(s){
+  const rows=[
+    ['案件名', s.title||'（記入）'],
+    ['作成者 / 日付', s.author||'（記入）'],
+    ['関係者・体制', s.team||'（記入）'],
+    ['目的・ゴール (Why×What)', s.goal||'（記入：何を確かめるか／達成ライン）'],
+    ['スコープ', s.scope||'（記入：やらないことも明記）'],
+    ['実施内容・手順', s.method||'（記入：使うデータ／検証手順）'],
+    ['評価項目・達成基準', '別紙『評価項目シート』参照'],
+    ['想定リスク・予算上限', s.risk||'（記入：想定課題と費用の上限枠）'],
+    ['環境・システム構成', s.env||'（記入：検証環境）'],
+    ['スケジュール', s.sched||'（記入：準備・実施・評価の日程）'],
+    ['判断ルート', s.route||'（記入：誰がどう判断して次へ）'],
+    ['撤退判断ライン', s.retreat||'（記入：ここを下回ったら中止する基準）']
+  ];
+  if(typeof diagMemo==='string' && diagMemo.trim()) rows.push(['診断・メモ', diagMemo.trim()]);
+  return rows;
+}
+const ANTI_Q=[
+  '目的が「動くものを作ること」自体にすり替わっていないか',
+  'ゴール（Why×What）が曖昧なままHowだけ走っていないか',
+  '達成基準・撤退ラインを決めずに「とりあえず使ってみる」になっていないか',
+  '一部の人の視点だけで、視野の狭い検証になっていないか',
+  '実際に使う現場（利用部門）の参加が抜けていないか',
+  '検証の規模が大きすぎて、スモールスタートになっていないか',
+  '結果の根拠（ログ・キャプチャ・数値）を残せていないか',
+  '失敗結果を共有しづらい空気になっていないか'
+];
+
+/* ---------- CHECKLIST (STEP①②③) ---------- */
+const CHECKLIST=[
+  {step:'STEP① 計画', sub:'着手前に確定', items:[
+    '目的・ゴール（Why × What）を一文で言える',
+    '達成ラインを数値で決めた（例：作業時間50%減）',
+    'スコープを決めた（やらないことも明記した）',
+    '評価項目と達成基準を一覧化した（→ 評価項目シート）',
+    '想定リスクと予算上限・工数上限を決めた',
+    '撤退判断ライン（ここを下回ったら中止）を先に決めた',
+    '検証環境・体制・役割分担を決めた',
+    '準備／実施／評価のスケジュールを引いた',
+    '結果を誰がどう判断して次へ進めるか（判断ルート）を決めた',
+    '関係者・利用部門と認識をそろえた'
+  ]},
+  {step:'STEP② 実行', sub:'小さく・速く', items:[
+    'できるだけ本番に近い環境で検証している',
+    '1サイクルを短期間で回している（Think Big, Start Small）',
+    '結果の根拠（ログ・画面キャプチャ・動画・数値）を残している',
+    '使い心地など主観が入る項目は複数人に試してもらった',
+    'うまくいかない結果も「軌道修正のデータ」として共有している'
+  ]},
+  {step:'STEP③ 評価', sub:'根拠で判断', items:[
+    '評価項目シートに結果を記入した',
+    '達成基準と照らして ○／△／× を判定した',
+    '達成率・未達項目を集計した',
+    '結果サマリーを資料化した（ナレッジ共有用）',
+    '判断者レビューで Go / No-Go を決めた',
+    '未達の場合：仮説を立て直す or 撤退を判断した'
+  ]}
+];
+const checkState={};
+const clKey=(g,i)=>g+'-'+i;
+const clList=document.getElementById('clList');
+function renderChecklist(){
+  clList.innerHTML='';
+  CHECKLIST.forEach((grp,gi)=>{
+    const total=grp.items.length;
+    const cnt=grp.items.filter((_,ii)=>checkState[clKey(gi,ii)]).length;
+    const card=document.createElement('div'); card.className='clstep';
+    card.innerHTML=`<div class="sh"><b>${grp.step}<span style="font-weight:500;color:var(--muted);font-size:12.5px"> ／ ${grp.sub}</span></b><span class="cnt">${cnt} / ${total}</span></div>`;
+    grp.items.forEach((it,ii)=>{
+      const itDone=!!checkState[clKey(gi,ii)];
+      const row=document.createElement('div'); row.className='clitem'+(itDone?' done':'');
+      row.innerHTML=`<span class="box">${itDone?'✓':''}</span><span>${it}</span>`;
+      row.addEventListener('click',()=>{ checkState[clKey(gi,ii)]=!checkState[clKey(gi,ii)]; renderChecklist(); });
+      card.appendChild(row);
+    });
+    clList.appendChild(card);
+  });
+  const tot=CHECKLIST.reduce((a,g)=>a+g.items.length,0);
+  const done=Object.values(checkState).filter(Boolean).length;
+  const pct=tot?Math.round(done/tot*100):0;
+  document.getElementById('clPct').textContent=`${done} / ${tot}（${pct}%）`;
+  document.getElementById('clBar').style.width=pct+'%';
+}
+function checklistMarkdown(){
+  let md='## ✅ PoC進め方チェックリスト\n\n';
+  CHECKLIST.forEach((g,gi)=>{ md+=`### ${g.step}（${g.sub}）\n`; g.items.forEach((it,ii)=>{ md+=`- [${checkState[clKey(gi,ii)]?'x':' '}] ${it}\n`; }); md+='\n'; });
+  md+='> 🐰 進む・やめるを根拠で決められたら、そのPoCは成功です。\n';
+  return md;
+}
+function checklistAOA(){
+  const aoa=[['✅ PoC進め方チェックリスト'],['チェック済みは ✓。進む・やめるを根拠で決められたら、そのPoCは成功です🐰'],[],['STEP','チェック項目','チェック']];
+  CHECKLIST.forEach((g,gi)=>g.items.forEach((it,ii)=>aoa.push([g.step+'／'+g.sub, it, checkState[clKey(gi,ii)]?'✓':''])));
+  return aoa;
+}
+renderChecklist();
+document.getElementById('clReset').addEventListener('click',()=>{ for(const k in checkState) delete checkState[k]; renderChecklist(); });
+document.getElementById('clCopy').addEventListener('click',()=>{ navigator.clipboard.writeText(checklistMarkdown()).then(()=>toast('チェックリストをコピーしました ✓')); });
+
+/* ---------- XLSX (SheetJS via CDN, with fallback) ---------- */
+const XLSX_CDNS=[
+  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+  'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'
+];
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});}
+async function ensureXLSX(){
+  if(window.XLSX) return window.XLSX;
+  for(const u of XLSX_CDNS){ try{ await loadScript(u); if(window.XLSX) return window.XLSX; }catch(e){} }
+  throw new Error('Excelライブラリを読み込めませんでした');
+}
+document.getElementById('dlXlsx').addEventListener('click',async ()=>{
+  const s=gather(); checkWarn(s);
+  const st=document.getElementById('genStatus'); const btn=document.getElementById('dlXlsx');
+  btn.disabled=true; st.innerHTML='<span class="spinner"></span> Excelを生成しています…';
+  let X;
+  try{ X=await ensureXLSX(); }
+  catch(e){ st.innerHTML='⚠️ Excelライブラリを読み込めませんでした（制限環境の可能性）。「CSVで保存」か「Markdownをコピー」をお使いください。'; btn.disabled=false; return; }
+  try{
+    const wb=X.utils.book_new();
+    // 使い方
+    const usage=[['🐰 PoC実務テンプレート'],['うさうさ研修工房 ／ 面白きこともなき世を面白く'],[],
+      ['このブックの使い方'],
+      ['①「PoC計画書」','目的・ゴール・達成基準・予算上限・撤退ラインを先に決める'],
+      ['②「評価項目シート」','○/△/× を入れると達成率が自動計算'],
+      ['③「アンチパターン診断」','PoC疲れ・止まりに陥っていないかをセルフチェック'],[],
+      ['STEP① 計画','ゴールと達成基準を先に固める（成否の8割）'],
+      ['STEP② 実行','本番に近い環境で小さく速く。根拠を残す'],
+      ['STEP③ 評価','達成基準と照らして判定 → 進む/やめるを根拠で決める'],[],
+      ['🐰 うさうさ先生より','PoCの目的は「動くものを作ること」ではなく「進むか・やめるかを根拠を持って決めること」。まず味見の一杯から🍜']];
+    const wsU=X.utils.aoa_to_sheet(usage); wsU['!cols']=[{wch:20},{wch:64}];
+    X.utils.book_append_sheet(wb,wsU,'使い方');
+    // PoC計画書
+    const plan=[['📋 PoC計画書'],['着手前に記入。達成基準・撤退ラインを“先に”決める。'],[], ...planRows(s)];
+    const wsP=X.utils.aoa_to_sheet(plan); wsP['!cols']=[{wch:22},{wch:70}];
+    X.utils.book_append_sheet(wb,wsP,'PoC計画書');
+    // 評価項目シート
+    const items=s.items.length?s.items:[{item:'',kan:'PoV/価値',kijun:''}];
+    const nRows=Math.max(8,items.length);
+    const evAoa=[['✅ 評価項目シート'],['判定列に ○（達成）/ △（一部）/ × （未達）を入力。達成率は自動計算されます。'],[],
+      ['No.','評価項目','観点','達成基準','検証結果','判定','備考']];
+    const dataStart=evAoa.length+1; // 1-based row of first data row
+    for(let i=0;i<nRows;i++){ const it=items[i]||{}; evAoa.push([i+1, it.item||'', it.kan||'', it.kijun||'', it.item?'（記入）':'', '', '']); }
+    const dataEnd=evAoa.length;
+    evAoa.push([]); evAoa.push(['📊 集計（自動）']);
+    const totalRow=evAoa.length+1; evAoa.push(['評価項目 総数', null]);
+    const okRow=evAoa.length+1; evAoa.push(['○（達成）', null]);
+    const triRow=evAoa.length+1; evAoa.push(['△（一部達成）', null]);
+    const xRow=evAoa.length+1; evAoa.push(['×（未達）', null]);
+    const rateRow=evAoa.length+1; evAoa.push(['達成率（○/総数）', null]);
+    evAoa.push([]); evAoa.push(['📊 観点別 達成率（自動）','件数','○（達成）','達成率']);
+    const pvRow=evAoa.length+1; evAoa.push(['PoV（価値：欲しい人いる？）', null, null, null]);
+    const ptRow=evAoa.length+1; evAoa.push(['PoT（技術：作れる？）', null, null, null]);
+    const pbRow=evAoa.length+1; evAoa.push(['PoB（事業：儲かる？）', null, null, null]);
+    const wsE=X.utils.aoa_to_sheet(evAoa); wsE['!cols']=[{wch:24},{wch:14},{wch:12},{wch:30},{wch:16},{wch:8},{wch:18}];
+    wsE['B'+totalRow]={t:'n',f:`COUNTA(B${dataStart}:B${dataEnd})`};
+    wsE['B'+okRow]={t:'n',f:`COUNTIF(F${dataStart}:F${dataEnd},"○")`};
+    wsE['B'+triRow]={t:'n',f:`COUNTIF(F${dataStart}:F${dataEnd},"△")`};
+    wsE['B'+xRow]={t:'n',f:`COUNTIF(F${dataStart}:F${dataEnd},"×")`};
+    wsE['B'+rateRow]={t:'n',f:`IF(B${totalRow}=0,0,B${okRow}/B${totalRow})`,z:'0%'};
+    [['pv',pvRow,'PoV'],['pt',ptRow,'PoT'],['pb',pbRow,'PoB']].forEach(([,r,pre])=>{
+      wsE['B'+r]={t:'n',f:`COUNTIF(C${dataStart}:C${dataEnd},"${pre}*")`};
+      wsE['C'+r]={t:'n',f:`COUNTIFS(C${dataStart}:C${dataEnd},"${pre}*",F${dataStart}:F${dataEnd},"○")`};
+      wsE['D'+r]={t:'n',f:`IF(B${r}=0,0,C${r}/B${r})`,z:'0%'};
+    });
+    X.utils.book_append_sheet(wb,wsE,'評価項目シート');
+    // アンチパターン診断
+    const anti=[['🚦 PoC アンチパターン診断'],['該当列に「はい/いいえ」を入力。『はい』が1つでもあれば黄信号。'],[],
+      ['チェック項目（危険信号）','該当？','対処メモ']];
+    const aStart=anti.length+1;
+    ANTI_Q.forEach(q=>anti.push([q,'','']));
+    const aEnd=anti.length;
+    const cntRow=anti.length+1; anti.push(['「はい」の数（黄信号カウント）', null, '1以上なら計画を見直し🐰']);
+    const wsA=X.utils.aoa_to_sheet(anti); wsA['!cols']=[{wch:52},{wch:10},{wch:24}];
+    wsA['B'+cntRow]={t:'n',f:`COUNTIF(B${aStart}:B${aEnd},"はい")`};
+    X.utils.book_append_sheet(wb,wsA,'アンチパターン診断');
+    // 進め方チェックリスト
+    const wsC=X.utils.aoa_to_sheet(checklistAOA()); wsC['!cols']=[{wch:22},{wch:60},{wch:10}];
+    X.utils.book_append_sheet(wb,wsC,'進め方チェックリスト');
+
+    const fn=`PoCテンプレート_${(s.title||'うさうさ研修工房').replace(/[\\\/:*?"<>|]/g,'').slice(0,30)}.xlsx`;
+    X.writeFile(wb,fn);
+    st.innerHTML='✅ Excelをダウンロードしました（5シート：使い方／PoC計画書／評価項目シート／アンチパターン診断／進め方チェックリスト）。判定を入れると達成率が自動計算されます。';
+  }catch(e){ st.innerHTML='⚠️ 生成中にエラー（'+e.message+'）。「CSVで保存」か「Markdownをコピー」をお試しください。'; }
+  finally{ btn.disabled=false; }
+});
+
+/* ---------- Markdown (Notion) ---------- */
+function buildMarkdown(s){
+  let md=`# PoC計画書：${s.title||'（案件名）'}\n\n`;
+  md+=`> 🐰 うさうさ研修工房 ／ ${s.author||''}\n\n`;
+  md+=`## 📋 PoC計画書\n\n`;
+  planRows(s).forEach(([k,v])=>{ md+=`- **${k}**：${v}\n`; });
+  md+=`\n## ✅ 評価項目シート\n\n| No. | 評価項目 | 観点 | 達成基準 | 判定(○/△/×) | 備考 |\n|---|---|---|---|---|---|\n`;
+  const items=s.items.length?s.items:[{item:'',kan:'',kijun:''}];
+  items.forEach((it,i)=>{ md+=`| ${i+1} | ${it.item||''} | ${it.kan||''} | ${it.kijun||''} |  |  |\n`; });
+  md+=`\n達成率 = ○の数 ÷ 評価項目総数（Excelでは自動計算）\n`;
+  md+=`\n## 🚦 アンチパターン診断（はい＝危険信号）\n\n`;
+  ANTI_Q.forEach(q=>{ md+=`- [ ] ${q}\n`; });
+  md+=`\n> PoCで大事なのは「動いたか」ではなく「進むか・やめるかを、根拠を持って決められたか」。撤退ラインも先に決める🐰\n`;
+  md+='\n'+checklistMarkdown();
+  return md;
+}
+document.getElementById('copyMd').addEventListener('click',()=>{
+  const s=gather(); checkWarn(s);
+  navigator.clipboard.writeText(buildMarkdown(s)).then(()=>toast('Markdownをコピーしました ✓（Notionに貼り付け可）'));
+});
+
+/* ---------- CSV (offline fallback) ---------- */
+function csvEscape(v){ v=String(v==null?'':v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function downloadText(text,filename,mime){ const b=new Blob(['\ufeff'+text],{type:mime}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=filename; a.click(); URL.revokeObjectURL(u); }
+document.getElementById('dlCsv').addEventListener('click',()=>{
+  const s=gather(); checkWarn(s);
+  let csv='PoC計画書\n項目,内容\n'+planRows(s).map(r=>r.map(csvEscape).join(',')).join('\n');
+  csv+='\n\n評価項目シート\nNo.,評価項目,観点,達成基準,判定,備考\n';
+  const items=s.items.length?s.items:[{item:'',kan:'',kijun:''}];
+  csv+=items.map((it,i)=>[i+1,it.item,it.kan,it.kijun,'',''].map(csvEscape).join(',')).join('\n');
+  downloadText(csv,'PoCテンプレート.csv','text/csv;charset=utf-8');
+  toast('CSVを保存しました ✓');
+});
+
+/* ---------- AI suggest (optional) ---------- */
+document.getElementById('aiSuggest').addEventListener('click',async ()=>{
+  const goal=val('f_goal');
+  const st=document.getElementById('genStatus');
+  if(!goal){ document.getElementById('f_goal').focus(); toast('先に「目的・ゴール」を書いてください'); return; }
+  st.innerHTML='<span class="spinner"></span> うさうさ先生が評価項目を考えています…';
+  const sys=`あなたは「うさうさ先生🐰」、PoC実務の研修講師。ユーザーのPoC目的から、評価項目を3〜5個提案します。各項目に「観点（PoV/価値・PoT/技術・PoB/事業 のいずれか）」と「測れる達成基準（数値や明確な条件）」を付ける。出力はJSONのみ、前置きや説明は書かない。形式：[{"item":"...","kan":"PoV/価値","kijun":"..."}]`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[{role:'user',content:'PoCの目的：「'+goal+'」'}]})});
+    if(!res.ok) throw new Error('status '+res.status);
+    const d=await res.json(); let txt=d.content.filter(b=>b.type==='text').map(b=>b.text).join('').trim().replace(/```json|```/g,'').trim();
+    const arr=JSON.parse(txt);
+    if(Array.isArray(arr)&&arr.length){
+      arr.forEach(r=>{ const kan=KANTEN.includes(r.kan)?r.kan:'PoV/価値'; addEvtRow(r.item||'',kan,r.kijun||''); });
+      st.innerHTML='✅ AIが評価項目を追加しました（内容は必ずご確認・修正のうえご利用ください）。';
+    } else st.innerHTML='提案を取得できませんでした。手入力で進めてください。';
+  }catch(err){ st.innerHTML='⚠️ AI提案はいまつながりませんでした（'+err.message+'）。AI機能はアーティファクト内専用です。手入力でも全機能が使えます。'; }
+});
+
+/* ---------- ANTI-PATTERN interactive ---------- */
+const antiState={};
+const antiList=document.getElementById('antiList');
+ANTI_Q.forEach((q,i)=>{
+  const el=document.createElement('div'); el.className='anti';
+  el.innerHTML=`<div class="q">${q}</div><div class="yn"><button class="yes" data-v="yes">はい</button><button class="no" data-v="no">いいえ</button></div>`;
+  el.querySelectorAll('.yn button').forEach(b=>b.addEventListener('click',()=>{
+    el.querySelectorAll('.yn button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    antiState[i]=b.dataset.v; updateSignal();
+  }));
+  antiList.appendChild(el);
+});
+function updateSignal(){
+  const yes=Object.values(antiState).filter(v=>v==='yes').length;
+  const sig=document.getElementById('antiSignal');
+  if(yes>0){ sig.className='signal danger'; sig.innerHTML=`🚩 黄信号：「はい」が ${yes} 件。ゴール（Why×What）・達成基準・撤退ラインを先に固め直し、利用部門も巻き込んで小さく速く回しましょう。`; }
+  else{ sig.className='signal ok'; sig.innerHTML='🟢 いまのところ青信号。このまま計画を固めましょう。'; }
+}
+
+/* ============================================================
+   CLIENT KIT — フレーズ集 / キックオフ / もめ防止
+   （PoCクライアント対応キット.xlsx ＋ 2記事に準拠）
+   ============================================================ */
+const GENSOKU=[
+  ['「成功」を先に数値で握る','後出しの評価ほどもめる'],
+  ['PoCは“検証”であり“本番保証ではない”と最初に明言する',''],
+  ['スコープ表を作り、「やらないこと」も書く','拡大依頼は記録して扱う'],
+  ['撤退ラインを着手前に決める','「やめる」を悪者にしない'],
+  ['懸念は隠さず早めに共有する','悪い報せほど早く'],
+  ['口頭合意は必ず文字に残す','「言った/言わない」を消す'],
+  ['「ダメだった」も成果として伝える','本番前に損失を防げた価値を語る']
+];
+const SCENES=[
+  {t:'キックオフ ― PoCの位置づけをそろえる', ng:'「やってみないと分かりませんが、頑張ります」',
+   ok:'今回のPoCは、“作れるか・効果があるか”を見極めるための検証です。本番開発の前段階という位置づけで進めます。“うまくいかない”という結果も、本番前に大きな損失を防げたという意味で、価値ある判断材料になります。ここを最初に共有させてください。',
+   p:'「成功＝動くもの」ではなく「成功＝進む/やめるを根拠で判断できること」と定義し直す。'},
+  {t:'ゴール・成功基準を合意する', ng:'「いい感じになったら成功ということで」',
+   ok:'評価でもめないために、成功の基準を数値で決めさせてください。たとえば『◯◯の作業時間を50%以上短縮』『精度が5段階で平均3.5以上』のように。ここを先に握っておくと、結果が出たときにブレずに判断できます。',
+   p:'基準は「達成ライン」と「撤退ライン」の両方を決めると、後の判断が一気にラクになる。'},
+  {t:'スコープ外の依頼が来たとき（スコープクリープ）', ng:'「できません」（冷たい）／「分かりました、やります」（際限なく拡大）',
+   ok:'ありがとうございます、それも大事な観点ですね。ただ、今回のPoCのスコープ外になります。期限内に判断材料を出すことを優先したいので、今回は◯◯の検証に集中させてください。いただいたご要望は記録し、次フェーズ or 別途お見積もりの候補として整理します。',
+   p:'断るのではなく「今回 / 次回」で時間軸を分ける。変更依頼は必ず記録に残す。'},
+  {t:'データ・環境の提供が遅れているとき', ng:'「データまだですか？」（催促だけ）',
+   ok:'検証データの件、状況いかがでしょうか。◯日までにいただけないと、評価日程が△日ほど後ろ倒しになる見込みです。本日中にいただけそうかだけ、見込みを教えていただけると助かります。難しければ、先に進められる部分から着手します。',
+   p:'催促ではなく「期日 × 影響 × 代替案」をセットで。責めずに事実で動かす。'},
+  {t:'途中で雲行きが怪しくなったとき（早期共有）', ng:'（解決してから報告しようと）黙って抱え込む',
+   ok:'現時点で△という懸念が出てきたので、早めに共有します。原因は◯◯と見ています。対応案は2つあり、A案（…）／B案（…）です。スケジュールへの影響は△日程度。どちらで進めるかご相談させてください。',
+   p:'悪い報せほど早く・対策案つきで。早期共有は信頼を生み、もめを防ぐ最大の手。'},
+  {t:'「うまくいかなかった」結果を伝えるとき（No-Go・撤退）', ng:'「失敗でした、すみません」／言い訳から入る',
+   ok:'今回のPoCで、◯◯という制約が明確になりました。事前に合意した撤退ライン（△）に照らすと、現状での本番化は推奨できないという結論です。ただこれは、本番に進んでから判明していたら大きな損失だった問題を、検証段階で防げたということです。次の選択肢として、①条件を変えて再検証 ②別アプローチ ③一旦見送り の3つを整理しました。',
+   p:'「失敗」ではなく「明確になった/防げた」と語る。必ず次の選択肢を添える。'},
+  {t:'追加費用・予算の話をするとき', ng:'なんとなく持ち出して空気が重くなる',
+   ok:'当初合意したPoCの予算上限は◯円でした。今回ご相談の△を含めると、ここを超える見込みです。事実として数字を共有しますので、スコープを今回範囲に絞るか、上限を見直すか、ご判断いただけますか。',
+   p:'事前に握った「上限」を根拠に、事実と数字だけで話す。情緒で交渉しない。'},
+  {t:'期待値が高すぎるとき（PoC＝本番と思っている）', ng:'',
+   ok:'いただいたご期待、とても嬉しいです。一点だけ目線合わせを。PoCは“判断のための小さな検証”、本番開発は“作り込み”で、目的も規模も別物です。今回は本番に進む価値があるかを見極める段階なので、本番品質（速度・例外処理・運用）はこの先のフェーズで作り込みます。',
+   p:'期待を否定せず、「今回はどこまで」を線引きする。'}
+];
+const HEARING=[
+  ['目的・背景','そもそも何の課題を解決したいですか？／なぜ今PoCを？','目的がずれると評価軸全体がぶれる'],
+  ['ゴール','何がどうなったら『成功』と言えますか？数値で言うと？','『いい感じ』を後出しで評価するのを防ぐ'],
+  ['ゴール','逆に、どこまでいったら『見送り・撤退』にしますか？','撤退判断でもめないよう先に握る'],
+  ['スコープ','今回検証する範囲はどこまで？対象外にするものは？','スコープクリープ（ついで依頼）の防止'],
+  ['スコープ','検証項目に優先順位をつけるなら？','期限内に重要な判断材料を確実に出すため'],
+  ['データ・環境','検証に使えるデータは？いつ・誰が提供できますか？','提供遅延による日程崩れを防ぐ'],
+  ['データ・環境','本番データ/マスキング、利用環境・アクセス権限は？','情報管理・セキュリティのもめ事を防ぐ'],
+  ['体制・役割','窓口は誰？意思決定（Go/No-Go）は誰がしますか？','『聞いてない』『誰が決めた』を防ぐ'],
+  ['体制・役割','実際に使う現場（利用部門）は評価に参加できますか？','机上の空論・偏った評価を防ぐ'],
+  ['スケジュール','期限はいつ？どのタイミングで判断したいですか？','終盤の駆け込み・延長トラブルを防ぐ'],
+  ['予算・契約','PoCの予算上限は？追加が出たらどう扱いますか？','費用超過でのもめ事を防ぐ'],
+  ['予算・契約','PoC契約/NDA、成果物・知見の扱いは取り決め済みですか？','情報漏えい・IP帰属のトラブルを防ぐ'],
+  ['評価・判断','評価結果は誰がどう判断し、次フェーズへ進めますか？','判断ルートの空白を防ぐ'],
+  ['リスク','想定している懸念・制約はありますか？','認識ギャップを早期に表に出す']
+];
+const PREVENT=[
+  ['『成功』の定義が曖昧','評価フェーズ','達成基準・撤退ラインを数値で書面合意'],
+  ['PoC＝本番と誤解','納品/評価','PoCの位置づけ（検証）をキックオフで明記'],
+  ['スコープが膨らむ','実施中','スコープ表＋変更時のルール（記録・別見積）'],
+  ['データ提供が遅れる','実施中','提供期日と遅延時の影響を事前に合意'],
+  ['『言った/言わない』','全般','議事録・合意事項を都度チャット/文書化'],
+  ['費用が超過する','実施中/評価','予算上限と追加費用の扱いを事前合意'],
+  ['情報漏えい・IP帰属','全般','NDA/PoC契約、成果物・知見の帰属を明記'],
+  ['撤退でもめる','評価','撤退ラインを着手前に数値で合意'],
+  ['評価が主観でぶれる','評価','評価項目シートで基準を一覧化、複数名で評価'],
+  ['判断者が不在','評価','Go/No-Goの意思決定者を事前に確定']
+];
+const AGENDA=[
+  ['5分','① 背景・課題の共有','何を解決したいのか',''],
+  ['5分','② PoCの位置づけ確認','検証であって本番保証ではない',''],
+  ['15分','③ ゴール・成功基準（数値）','★合意必須','★'],
+  ['10分','④ スコープ（やる/やらない）','★合意必須','★'],
+  ['5分','⑤ 撤退ライン','★合意必須','★'],
+  ['5分','⑥ データ・環境・体制','提供時期・役割・判断者',''],
+  ['5分','⑦ スケジュール・判断タイミング','期限とGo/No-Go日',''],
+  ['5分','⑧ 予算・契約・情報管理','上限・NDA・成果物の扱い',''],
+  ['5分','⑨ コミュニケーション方法','連絡手段・頻度・議事録運用','']
+];
+const KO_CHECK=[
+  '③成功基準・④スコープ・⑤撤退ラインの★3点すべて合意できた',
+  '意思決定者と利用部門が認識をそろえた',
+  'データ提供の期日が決まった',
+  '議事録を当日中に送る段取りができた'
+];
+const CLIENT_CHECKLIST=[
+  ['着手前','PoCの位置づけ（検証であり本番保証でない）を説明・合意した','★'],
+  ['着手前','目的・ゴールを数値で合意した','★'],
+  ['着手前','スコープ（やらないことも）を文書で合意した','★'],
+  ['着手前','撤退ライン・達成ラインを合意した','★'],
+  ['着手前','予算上限・追加費用ルールを合意した','★'],
+  ['着手前','PoC契約/NDA・成果物の扱いを取り決めた','★'],
+  ['着手前','データ提供時期・体制・判断者を確定した',''],
+  ['着手前','評価項目・評価方法を共有した',''],
+  ['実施中','進捗を定期的に共有している',''],
+  ['実施中','懸念は早期に・対策案つきで共有している',''],
+  ['実施中','スコープ変更・追加依頼を記録している',''],
+  ['実施中','結果の根拠（ログ・数値）を残している',''],
+  ['実施中','口頭合意を都度、議事録・チャットに残している',''],
+  ['評価','評価結果サマリーを作成した',''],
+  ['評価','達成基準と照らしてGo/No-Goを判断した','★'],
+  ['評価','結果と次アクションをクライアントと合意した','★']
+];
+
+/* ----- render フレーズ集 ----- */
+document.getElementById('principleList').innerHTML=GENSOKU.map((g,i)=>`<div class="principle"><span class="pn">${i+1}</span>${g[0]}${g[1]?`<span style="color:var(--muted);font-size:12px"> … ${g[1]}</span>`:''}</div>`).join('');
+const sceneList=document.getElementById('sceneList');
+sceneList.innerHTML=SCENES.map((s,i)=>`<div class="scene">
+  <h4><span class="sc-no">${i+1}</span>${s.t}</h4>
+  ${s.ng?`<div class="ngok ng">🙅 <b>ありがち：</b>${s.ng}</div>`:''}
+  <div class="ngok ok"><button class="copyp" data-i="${i}">コピー</button>🙆 <b>おすすめ：</b>${s.ok}</div>
+  <div class="point">💡 ${s.p}</div>
+</div>`).join('');
+sceneList.querySelectorAll('.copyp').forEach(b=>b.addEventListener('click',()=>{
+  navigator.clipboard.writeText(SCENES[+b.dataset.i].ok).then(()=>toast('おすすめフレーズをコピーしました ✓'));
+}));
+
+/* ----- render キックオフ ----- */
+document.getElementById('agendaList').innerHTML=AGENDA.map(a=>`<div class="agrow"><span class="tm">${a[0]}</span><span class="tp">${a[1]}</span><span class="mst">${a[3]?'★ '+a[2].replace('★','').replace('合意必須','合意必須'):a[2]}</span></div>`).join('');
+const koState={};
+const koCheckList=document.getElementById('koCheckList');
+function renderKoCheck(){
+  koCheckList.innerHTML='';
+  KO_CHECK.forEach((q,i)=>{
+    const done=!!koState[i];
+    const row=document.createElement('div'); row.className='clitem'+(done?' done':'');
+    row.innerHTML=`<span class="box">${done?'✓':''}</span><span>${q}</span>`;
+    row.addEventListener('click',()=>{ koState[i]=!koState[i]; renderKoCheck(); });
+    koCheckList.appendChild(row);
+  });
+}
+renderKoCheck();
+
+/* ----- render もめ防止 tables ----- */
+document.getElementById('hearingTbl').innerHTML='<thead><tr><th>カテゴリ</th><th>クライアントへの質問</th><th>なぜ聞くか（もめ防止の観点）</th></tr></thead><tbody>'+
+  HEARING.map(h=>`<tr><td class="cat">${h[0]}</td><td>${h[1]}</td><td style="color:var(--muted)">${h[2]}</td></tr>`).join('')+'</tbody>';
+document.getElementById('preventTbl').innerHTML='<thead><tr><th>もめる原因</th><th>起きやすい場面</th><th>事前にやっておく対策</th></tr></thead><tbody>'+
+  PREVENT.map(p=>`<tr><td style="font-weight:700;color:var(--navy)">${p[0]}</td><td class="cat" style="color:var(--navy-2)">${p[1]}</td><td>${p[2]}</td></tr>`).join('')+'</tbody>';
+
+/* ----- キックオフ議事録 Markdown ----- */
+function kickoffMarkdown(){
+  let md='# PoC初回キックオフ 議事録\n\n> 🐰 うさうさ研修工房 ／ もめない設計\n\n';
+  md+='## 0. 会議メタ情報\n- 案件名：\n- 日時 / 場所：\n- 参加者（役割）：自社：／クライアント：（窓口・意思決定者・利用部門を必ず）\n- ファシリテーター / 記録：\n\n';
+  md+='## 1. アジェンダ（目安60分）\n| 時間 | 議題 | 握ること |\n|---|---|---|\n';
+  AGENDA.forEach(a=>{ md+=`| ${a[0]} | ${a[1]} | ${a[3]?'★ ':''}${a[2]} |\n`; });
+  md+='\n## 2. 確認シート（その場で記入）\n';
+  md+='### ③ ゴール・成功基準 ★合意必須\n- 目的（Why×What）：\n- 定量の成功基準：（例）◯◯を50%以上短縮／精度が5段階で平均3.5以上\n- 定性の成功基準：（例）利用部門5名中4名が「使いたい」\n- 達成したら何をするか：\n';
+  md+='### ④ スコープ ★合意必須\n- やること（対象）：\n- やらないこと（対象外）：\n- スコープ変更ルール：記録し、次フェーズ or 別見積もりとして扱う\n';
+  md+='### ⑤ 撤退ライン ★合意必須\n- この基準を下回ったら見送り／撤退：\n';
+  md+='### ⑥ データ・環境・体制\n- 使えるデータ/提供者/提供期日：\n- 検証環境・アクセス権限：\n- 意思決定者（Go/No-Go）：\n- 利用部門の参加：\n';
+  md+='### ⑦ スケジュール\n- 準備完了：／検証実施：／評価・結果共有：／Go/No-Go判断会議：\n';
+  md+='### ⑧ 予算・契約・情報管理\n- 予算上限/追加費用の扱い：\n- PoC契約・NDA：\n- 成果物・知見（IP）の帰属：\n\n';
+  md+='## 3. 決定事項ログ\n| No. | 決まったこと | 合意者 | 日付 |\n|---|---|---|---|\n| 1 | | | |\n| 2 | | | |\n| 3 | | | |\n\n';
+  md+='## 4. 宿題・次アクション\n| やること | 担当 | 期限 |\n|---|---|---|\n| | | |\n\n';
+  md+='## 5. 会議後チェック\n';
+  KO_CHECK.forEach((q,i)=>{ md+=`- [${koState[i]?'x':' '}] ${q}\n`; });
+  md+='\n> 🐰 議事録は当日中に共有し「相違あればご指摘ください」と一言添えると合意が確定します。\n';
+  return md;
+}
+document.getElementById('koCopy').addEventListener('click',()=>{ navigator.clipboard.writeText(kickoffMarkdown()).then(()=>toast('議事録テンプレをコピーしました ✓')); });
+
+/* ----- フレーズ集 Markdown ----- */
+function phrasesMarkdown(){
+  let md='# PoCクライアント対応 コミュニケーションフレーズ集\n\n> 🐰 うさうさ研修工房\n\n## もめない為の7原則\n';
+  GENSOKU.forEach((g,i)=>{ md+=`${i+1}. ${g[0]}${g[1]?'（'+g[1]+'）':''}\n`; });
+  md+='\n## 場面別フレーズ集\n';
+  SCENES.forEach((s,i)=>{ md+=`\n### 場面${i+1}：${s.t}\n`; if(s.ng) md+=`- 🙅 ありがち：${s.ng}\n`; md+=`- 🙆 おすすめ：${s.ok}\n- 💡 ${s.p}\n`; });
+  return md;
+}
+document.getElementById('copyKitMd').addEventListener('click',()=>{
+  navigator.clipboard.writeText(phrasesMarkdown()+'\n\n---\n\n'+kickoffMarkdown()).then(()=>toast('フレーズ集＋キックオフをコピーしました ✓'));
+});
+
+/* ----- クライアント対応キット .xlsx ----- */
+document.getElementById('dlKit').addEventListener('click',async ()=>{
+  const st=document.getElementById('kitStatus'); const btn=document.getElementById('dlKit');
+  btn.disabled=true; st.innerHTML='<span class="spinner"></span> クライアント対応キットを生成しています…';
+  let X;
+  try{ X=await ensureXLSX(); }
+  catch(e){ st.innerHTML='⚠️ Excelライブラリを読み込めませんでした。「Markdownでコピー」をお使いください。'; btn.disabled=false; return; }
+  try{
+    const wb=X.utils.book_new();
+    // 使い方
+    const usage=[['🐰 PoCクライアント対応キット'],['もめない為の事前用意 ／ うさうさ研修工房'],[],['もめない為の7原則'],
+      ...GENSOKU.map((g,i)=>[String(i+1), g[0]+(g[1]?'（'+g[1]+'）':'')]),[],
+      ['🐰 ひとこと','もめない秘訣はテクニックより「先に決めて・文字に残して・早めに共有」の3つ🍜']];
+    const wsU=X.utils.aoa_to_sheet(usage); wsU['!cols']=[{wch:6},{wch:66}]; X.utils.book_append_sheet(wb,wsU,'使い方');
+    // ヒアリング質問リスト
+    const hear=[['📝 クライアント ヒアリング質問リスト'],['着手前に確認。回答を記入し、合意の土台に。'],[],['カテゴリ','クライアントへの質問','なぜ聞くか（もめ防止）','回答メモ'],
+      ...HEARING.map(h=>[h[0],h[1],h[2],''])];
+    const wsH=X.utils.aoa_to_sheet(hear); wsH['!cols']=[{wch:12},{wch:42},{wch:34},{wch:24}]; X.utils.book_append_sheet(wb,wsH,'ヒアリング質問リスト');
+    // 進め方チェックリスト クライアント版
+    const cc=[['✅ PoC進め方チェックリスト（クライアント版）'],['★＝合意必須。完了列に「済」で完了率が自動計算。'],[],['フェーズ','アクション','合意必須','完了']];
+    const ccStart=cc.length+1; CLIENT_CHECKLIST.forEach(r=>cc.push([r[0],r[1],r[2],''])); const ccEnd=cc.length;
+    cc.push([]); cc.push(['📊 集計（自動）']);
+    const ccTot=cc.length+1; cc.push(['アクション総数', null]);
+    const ccDone=cc.length+1; cc.push(['完了（済）数', null]);
+    const ccRate=cc.length+1; cc.push(['完了率', null]);
+    const wsC=X.utils.aoa_to_sheet(cc); wsC['!cols']=[{wch:9},{wch:52},{wch:9},{wch:8}];
+    wsC['B'+ccTot]={t:'n',f:`COUNTA(B${ccStart}:B${ccEnd})`};
+    wsC['B'+ccDone]={t:'n',f:`COUNTIF(D${ccStart}:D${ccEnd},"済")`};
+    wsC['B'+ccRate]={t:'n',f:`IF(B${ccTot}=0,0,B${ccDone}/B${ccTot})`,z:'0%'};
+    X.utils.book_append_sheet(wb,wsC,'進め方チェックリスト');
+    // もめない事前準備
+    const pv=[['🛡️ もめない為の事前準備チェック'],['もめる原因を着手前に潰す早見表。準備できたら準備済列に「済」。'],[],['もめる原因','起きやすい場面','事前にやっておく対策','準備済']];
+    const pvStart=pv.length+1; PREVENT.forEach(r=>pv.push([r[0],r[1],r[2],''])); const pvEnd=pv.length;
+    const pvRate=pv.length+1; pv.push(['準備完了率', null]);
+    const wsP=X.utils.aoa_to_sheet(pv); wsP['!cols']=[{wch:20},{wch:14},{wch:40},{wch:8}];
+    wsP['B'+pvRate]={t:'n',f:`IF(COUNTA(A${pvStart}:A${pvEnd})=0,0,COUNTIF(D${pvStart}:D${pvEnd},"済")/COUNTA(A${pvStart}:A${pvEnd}))`,z:'0%'};
+    X.utils.book_append_sheet(wb,wsP,'もめない事前準備');
+    // クライアント対応フレーズ
+    const ph=[['💬 クライアント対応フレーズ集'],['つまずきやすい場面のNG/OK。OKはそのまま使えます。'],[],['場面','🙅 ありがち（NG）','🙆 おすすめ（OK）','💡 ポイント'],
+      ...SCENES.map((s,i)=>[`${i+1}. ${s.t}`, s.ng||'', s.ok, s.p])];
+    const wsPh=X.utils.aoa_to_sheet(ph); wsPh['!cols']=[{wch:30},{wch:34},{wch:66},{wch:40}]; X.utils.book_append_sheet(wb,wsPh,'クライアント対応フレーズ');
+    // キックオフ会議テンプレ
+    const ko=[['🤝 PoC初回キックオフ 会議テンプレ'],['そのまま読み上げ→空欄を埋める。★3点（成功基準/スコープ/撤退ライン）は合意必須。'],[],
+      ['時間','議題','握ること / 記入'], ...AGENDA.map(a=>[a[0], a[1], (a[3]?'★ ':'')+a[2]]),[],
+      ['確認シート（記入）',''],
+      ['③ 目的（Why×What）',''],['③ 定量の成功基準',''],['③ 定性の成功基準',''],['③ 達成したら何をするか',''],
+      ['④ やること（対象）',''],['④ やらないこと（対象外）',''],['⑤ 撤退ライン',''],
+      ['⑥ データ/提供者/提供期日',''],['⑥ 意思決定者（Go/No-Go）',''],['⑥ 利用部門の参加',''],
+      ['⑦ Go/No-Go判断会議の日',''],['⑧ 予算上限/追加費用の扱い',''],['⑧ NDA・成果物(IP)の帰属',''],[],
+      ['決定事項ログ','合意者 / 日付'],['1',''],['2',''],['3',''],[],
+      ['会議後チェック',''], ...KO_CHECK.map(q=>['□ '+q,''])];
+    const wsKo=X.utils.aoa_to_sheet(ko); wsKo['!cols']=[{wch:30},{wch:50}]; X.utils.book_append_sheet(wb,wsKo,'キックオフ会議テンプレ');
+
+    X.writeFile(wb,'PoCクライアント対応キット_うさうさ研修工房.xlsx');
+    st.innerHTML='✅ クライアント対応キットをダウンロードしました（6シート：使い方／ヒアリング質問リスト／進め方チェックリスト／もめない事前準備／クライアント対応フレーズ／キックオフ会議テンプレ）。';
+  }catch(e){ st.innerHTML='⚠️ 生成中にエラー（'+e.message+'）。「Markdownでコピー」をお試しください。'; }
+  finally{ btn.disabled=false; }
+});
+
+/* ============================================================
+   v2: モード切替 / 一時保存 / 診断→メモ / ハーネス学習 / ひな形パック / Word出力
+   ============================================================ */
+
+/* ---- mode (local / AI) ---- */
+let mode='local';
+function applyMode(){ document.body.classList.toggle('aimode', mode==='ai');
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.m===mode)); }
+document.querySelectorAll('#modeSeg button').forEach(b=>b.addEventListener('click',()=>{ mode=b.dataset.m; applyMode(); saveState(true); }));
+applyMode();
+
+/* ---- storage (guarded; persists in downloaded local HTML) ---- */
+const STORE={ ok:false, mem:{},
+  init(){ try{ localStorage.setItem('__ut','1'); localStorage.removeItem('__ut'); this.ok=true; }catch(e){ this.ok=false; } },
+  get(k){ try{ return this.ok?localStorage.getItem(k):(k in this.mem?this.mem[k]:null);}catch(e){return this.mem[k]||null;} },
+  set(k,v){ try{ if(this.ok)localStorage.setItem(k,v); else this.mem[k]=v;}catch(e){this.mem[k]=v;} },
+  del(k){ try{ if(this.ok)localStorage.removeItem(k); }catch(e){} delete this.mem[k]; }
+};
+STORE.init();
+const SAVE_KEY='usausa_poc_state_v1';
+let diagMemo='';
+const FORM_IDS=['f_title','f_author','f_team','f_goal','f_scope','f_method','f_risk','f_env','f_sched','f_route','f_retreat'];
+function collectState(){
+  const form={}; FORM_IDS.forEach(id=>form[id]=document.getElementById(id).value);
+  const items=[...evtBody.querySelectorAll('tr')].map(tr=>({item:tr.querySelector('.ev-item').value,kan:tr.querySelector('.ev-kan').value,kijun:tr.querySelector('.ev-kijun').value}));
+  return {form,items,check:checkState,anti:antiState,ko:(typeof koState!=='undefined'?koState:{}),memo:diagMemo,mode};
+}
+function applyState(st){
+  if(!st) return;
+  if(st.form) FORM_IDS.forEach(id=>{ if(id in st.form) document.getElementById(id).value=st.form[id]; });
+  if(Array.isArray(st.items)){ evtBody.innerHTML=''; (st.items.length?st.items:[{}]).forEach(r=>addEvtRow(r.item||'',KANTEN.includes(r.kan)?r.kan:'PoV/価値',r.kijun||'')); }
+  if(st.check){ for(const k in checkState)delete checkState[k]; Object.assign(checkState,st.check); renderChecklist(); }
+  if(st.anti){ for(const k in antiState)delete antiState[k]; Object.assign(antiState,st.anti); reflectAnti(); }
+  if(st.ko && typeof koState!=='undefined'){ for(const k in koState)delete koState[k]; Object.assign(koState,st.ko); if(typeof renderKoCheck==='function')renderKoCheck(); }
+  if(typeof st.memo==='string'){ diagMemo=st.memo; showMemo(); }
+  if(st.mode){ mode=st.mode; applyMode(); }
+}
+function reflectAnti(){
+  document.querySelectorAll('#antiList .anti').forEach((el,i)=>{ el.querySelectorAll('.yn button').forEach(b=>b.classList.toggle('on', antiState[i]===b.dataset.v)); });
+  if(typeof updateSignal==='function') updateSignal();
+}
+let saveTimer=null;
+function saveState(silent){
+  try{ STORE.set(SAVE_KEY, JSON.stringify(collectState())); }catch(e){}
+  if(!silent) toast(STORE.ok?'一時保存しました ✓':'このセッションに保持（保存はダウンロード版で有効）');
+  updateSaveHint();
+}
+function autosave(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>saveState(true),600); }
+function updateSaveHint(){
+  const h=document.getElementById('saveHint');
+  h.textContent = STORE.ok
+    ? '💾 編集はこの端末に一時保存されます（同じブラウザで開けば復元できます）。'
+    : '💾 アーティファクト内では保存が制限されるため、このセッション中のみ保持します。ダウンロードしたローカルHTMLでは端末に保存・復元できます。';
+}
+document.getElementById('saveBtn').addEventListener('click',()=>saveState(false));
+document.getElementById('restoreBtn').addEventListener('click',()=>{ const raw=STORE.get(SAVE_KEY); if(!raw){toast('保存データがありません');return;} try{ applyState(JSON.parse(raw)); toast('復元しました ✓'); }catch(e){toast('復元に失敗しました');} });
+document.getElementById('clearBtn').addEventListener('click',()=>{ STORE.del(SAVE_KEY); toast('保存データをクリアしました'); updateSaveHint(); });
+document.addEventListener('input',e=>{ if(e.target.closest('#panel-gen')) autosave(); });
+updateSaveHint();
+(function(){ const raw=STORE.get(SAVE_KEY); if(raw){ try{ applyState(JSON.parse(raw)); }catch(e){} } })();
+
+/* ---- 診断 → 計画書メモ ---- */
+function showMemo(){ const box=document.getElementById('memoBox'); if(diagMemo){ box.style.display='block'; box.innerHTML='📝 <b>計画書に流し込むメモ：</b><br>'+diagMemo.replace(/</g,'&lt;'); } else box.style.display='none'; }
+document.getElementById('diagToMemo').addEventListener('click',()=>{
+  const hits=ANTI_Q.filter((q,i)=>antiState[i]==='yes');
+  const answered=Object.keys(antiState).length;
+  if(!answered){ toast('先に🚦アンチパターン診断に答えてください'); document.querySelector('.tab[data-t="anti"]').click(); return; }
+  diagMemo = hits.length
+    ? `【アンチパターン診断】黄信号 ${hits.length} 件。要見直し：`+hits.join(' / ')+'。→ ゴール・達成基準・撤退ラインの先決めと利用部門の巻き込みを。'
+    : '【アンチパターン診断】危険信号なし（青信号）。前提はおおむね健全。このまま達成基準と撤退ラインを固める。';
+  showMemo(); saveState(true);
+  toast('計画書メモへ流し込みました ✓（Excel/Word/Markdownに反映）');
+  document.querySelector('.tab[data-t="gen"]').click();
+  document.getElementById('memoBox').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+/* ---- ハーネス学習 ---- */
+const HCOMP=[
+  {k:'E',nm:'実行ループ',rs:'反復・終了条件・エラー復旧',dd:'観察→思考→行動の反復。終了条件と最大ステップで暴走を防ぐ（ReActが基本形）。'},
+  {k:'T',nm:'ツール',rs:'型付き・検証・監視',dd:'tool calling。スキーマ検証・権限・予算。エラー時は落とさず「直し方」を返すと自己復帰しやすい。'},
+  {k:'C',nm:'文脈',rs:'選別・圧縮・検索',dd:'文脈窓に載せる情報の管理。多いほど良いわけではなく、過剰な文脈は精度を下げる（context rot）。'},
+  {k:'S',nm:'状態',rs:'永続化・復旧',dd:'ターン/セッションをまたぐ保存。長時間タスクは外部メモリ（ファイル）で橋渡し。'},
+  {k:'L',nm:'ライフサイクル',rs:'認証・記録・承認',dd:'ロギング・ポリシー強制・計装。高リスク操作前に人の承認、全工程をトレース。'},
+  {k:'V',nm:'評価',rs:'軌跡・成功シグナル',dd:'代表課題で成功率を機械的に測る。SWE-benchも本質はV。ただしベンチ通過≠本番採用。'}
+];
+const comp6=document.getElementById('comp6');
+HCOMP.forEach(c=>{const el=document.createElement('div');el.className='c6';
+  el.innerHTML=`<div class="sy">${c.k}</div><div class="nm">${c.nm}</div><div class="rs">${c.rs}</div><div class="dd">${c.dd}</div>`;
+  el.addEventListener('click',()=>el.classList.toggle('open'));comp6.appendChild(el);});
+function animHarness(){ setTimeout(()=>{ document.getElementById('hkB').style.height='10%'; document.getElementById('hkA').style.height='100%'; },80); }
+
+/* ---- ひな形パック ---- */
+const GENROKU=[
+  ['課題起点で始める','「AIを使いたい」ではなく「この課題を解決したい」から。手段が目的化するとPoC沼に。'],
+  ['小さく・限定業務から','全社一斉でなく影響範囲の狭い業務でスモールスタート。'],
+  ['評価基準を着手前に数値で','正答率・作業時間削減率・満足度など、測れる指標を先に用意する。'],
+  ['成果は必ず数字で示す','Before/Afterを数値で。「だいたい」をやめる。'],
+  ['成功事例を共有し横展開','事例の型化・共有が定着を生む。'],
+  ['PoCで終わらせず本番・運用・内製化へ','「動いた」で止めず、再現できる仕組みとして残す。']
+];
+document.getElementById('genrokuList').innerHTML=GENROKU.map((g,i)=>`<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)"><span style="font-family:var(--display);font-weight:900;color:var(--orange-deep);flex:0 0 auto">${i+1}</span><span style="font-size:13.5px"><b style="color:var(--navy)">${g[0]}</b> … <span style="color:var(--navy-2)">${g[1]}</span></span></div>`).join('');
+const KIAN=`【PoC起案メモ】
+案件名：
+起案者 / 日付：
+
+■ 解決したい課題（課題起点）
+・誰の、どの業務の、どんな困りごとか：
+・現状の数値（時間・件数・コストなど）：
+
+■ 仮説（やってみたいこと）
+・どんな技術/手段で、どう解決できそうか：
+
+■ ゴール・成功基準（数値）
+・定量：（例）作業時間◯%減 / 正答率◯%以上
+・定性：（例）利用者◯名中◯名が「使いたい」
+
+■ スコープ
+・やること：
+・やらないこと：
+
+■ 規模・期間・予算（スモールスタート）
+・対象業務/人数：　・期間：　・予算上限：
+
+■ 撤退ライン
+・ここを下回ったら見送り：
+
+■ 想定リスク / 必要なデータ・協力：
+
+■ 次アクション（誰がいつ）：`;
+const JIREI=`【PoC事例カード】
+タイトル（◯◯業務を◯◯で改善）：
+実施部署 / 時期：
+
+■ 課題（Before）
+・困りごと：
+・Before数値：
+
+■ 取り組み（What）
+・使った手段：
+・スコープ：
+
+■ 成果（After／数字）
+・After数値：
+・削減/向上の効果：（例）8名→3名、作業時間▲◯%
+
+■ 成功要因（なぜうまくいったか）
+・
+
+■ 横展開できる先（他部署/他業務）：
+
+■ 次のアクション（本番化/内製化）：`;
+document.getElementById('kianBox').textContent=KIAN;
+document.getElementById('jireiBox').textContent=JIREI;
+document.getElementById('copyKian').addEventListener('click',()=>navigator.clipboard.writeText(KIAN).then(()=>toast('起案メモのひな形をコピーしました ✓')));
+document.getElementById('copyJirei').addEventListener('click',()=>navigator.clipboard.writeText(JIREI).then(()=>toast('事例カードのひな形をコピーしました ✓')));
+function downloadText2(text,filename,mime){ const b=new Blob(['\ufeff'+text],{type:mime}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=filename; a.click(); URL.revokeObjectURL(u); }
+document.getElementById('dlPlaybookMd').addEventListener('click',()=>{
+  const md=`# PoC実務ひな形パック（起案メモ＋事例カード）\n\n> 🐰 うさうさ研修工房\n\n## しくみ化6原則\n`+GENROKU.map((g,i)=>`${i+1}. ${g[0]} … ${g[1]}`).join('\n')+`\n\n## ①一枚起案メモ\n\n\`\`\`\n${KIAN}\n\`\`\`\n\n## ⑤成功事例カード\n\n\`\`\`\n${JIREI}\n\`\`\`\n`;
+  downloadText2(md,'PoC実務ひな形パック.md','text/markdown;charset=utf-8'); toast('Markdownを保存しました ✓');
+});
+
+/* ---- harness bar animation on tab open ---- */
+document.querySelector('.tab[data-t="harness"]').addEventListener('click',animHarness);
+
+/* ---- Word(.docx) 出力（本物のOOXML / docxライブラリ） ---- */
+const DOCX_CDNS=[
+  'https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/index.umd.js',
+  'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
+  'https://unpkg.com/docx@8.5.0/build/index.umd.js',
+  'https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js'
+];
+async function ensureDocx(){ if(window.docx) return window.docx; for(const u of DOCX_CDNS){ try{ await loadScript(u); if(window.docx) return window.docx; }catch(e){} } throw new Error('Wordライブラリを読み込めませんでした'); }
+document.getElementById('dlWord').addEventListener('click',async ()=>{
+  const s=gather(); checkWarn(s);
+  const st=document.getElementById('genStatus'); const btn=document.getElementById('dlWord');
+  btn.disabled=true; st.innerHTML='<span class="spinner"></span> Word(.docx)を生成しています…';
+  let D; try{ D=await ensureDocx(); }
+  catch(e){ st.innerHTML='⚠️ Wordライブラリを読み込めませんでした（制限環境の可能性）。Excelまたは「Markdownをコピー」をお使いください。'; btn.disabled=false; return; }
+  try{
+    const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType}=D;
+    const cell=(t,bold,w)=>new TableCell({width:{size:w,type:WidthType.PERCENTAGE},children:[new Paragraph({children:[new TextRun({text:String(t==null?'':t),bold:!!bold})]})]});
+    const rows=planRows(s).map(([k,v])=>new TableRow({children:[cell(k,true,28),cell(v,false,72)]}));
+    const evHead=new TableRow({children:[cell('No.',true,8),cell('評価項目',true,28),cell('観点',true,16),cell('達成基準',true,32),cell('判定',true,16)]});
+    const items=s.items.length?s.items:[];
+    const evRows=items.map((it,i)=>new TableRow({children:[cell(i+1,false,8),cell(it.item,false,28),cell(it.kan,false,16),cell(it.kijun,false,32),cell('',false,16)]}));
+    const sect=[
+      new Paragraph({children:[new TextRun({text:'PoC計画書',bold:true,size:34})]}),
+      new Paragraph({children:[new TextRun({text:'うさうさ研修工房 ／ 課題起点・小さく・数字で・横展開',size:18,color:'888888'})]}),
+      new Paragraph({text:''}),
+      new Table({width:{size:100,type:WidthType.PERCENTAGE},rows}),
+      new Paragraph({text:''}),
+      new Paragraph({children:[new TextRun({text:'評価項目・達成基準',bold:true,size:24})]})
+    ];
+    if(items.length) sect.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[evHead,...evRows]}));
+    sect.push(new Paragraph({text:''}));
+    sect.push(new Paragraph({children:[new TextRun({text:'※判定（○/△/×）と達成率・観点別達成率は別紙『評価項目シート（Excel）』で自動計算。契約・法務は社内の正式ルートで確認。',size:16,color:'888888'})]}));
+    const doc=new Document({ styles:{default:{document:{run:{font:'Yu Gothic',size:21}}}}, sections:[{children:sect}] });
+    const blob=await Packer.toBlob(doc);
+    const u=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=u; a.download=`PoC計画書_${(s.title||'うさうさ研修工房').replace(/[\\\/:*?"<>|]/g,'').slice(0,30)}.docx`; a.click(); URL.revokeObjectURL(u);
+    st.innerHTML='✅ Word(.docx)で計画書を出力しました（本物のWord形式。評価項目の表も同梱）。';
+  }catch(e){ st.innerHTML='⚠️ Word生成中にエラー（'+e.message+'）。Excelまたは「Markdownをコピー」をお試しください。'; }
+  finally{ btn.disabled=false; }
+});
+</script>
+</body>
+</html>

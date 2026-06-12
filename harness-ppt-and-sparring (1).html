@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ハーネスエンジニアリング｜論文検索・図解PPT・壁打ち（エンジニア/非IT）｜うさうさ研修工房</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF7A2F; --orange-deep:#E8631C; --orange-soft:#FFE8D8;
+    --navy:#182A4E; --navy-2:#2C3F66;
+    --mint:#1FBE9E; --mint-deep:#11A187; --mint-soft:#DBF6EF;
+    --cream:#FFF8F1; --card:#FFFFFF;
+    --ink:#2A3140; --muted:#6E7686; --line:#F0E2D4;
+    --shadow:0 4px 18px rgba(24,42,78,.07); --shadow-lg:0 14px 40px rgba(24,42,78,.13);
+    --r:18px;
+    --display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+    --body:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+    --mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:var(--body); color:var(--ink);
+    background:radial-gradient(1100px 480px at 88% -8%, #FFEFE2 0%, transparent 60%),radial-gradient(900px 420px at -6% 6%, var(--mint-soft) 0%, transparent 55%),var(--cream);
+    line-height:1.8; -webkit-font-smoothing:antialiased; letter-spacing:.01em}
+  .wrap{max-width:1000px; margin:0 auto; padding:0 20px}
+
+  header.site{padding:28px 0 6px}
+  .brandrow{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .badge{display:inline-flex; align-items:center; gap:7px; background:#fff; border:1.5px solid var(--line); padding:5px 13px; border-radius:999px; font-family:var(--display); font-weight:700; font-size:13px; color:var(--navy); box-shadow:var(--shadow)}
+  .badge .dot{width:8px; height:8px; border-radius:50%; background:var(--orange)}
+  .tagline{font-family:var(--display); font-size:12.5px; color:var(--muted); font-weight:500}
+
+  .hero{margin-top:18px; background:var(--card); border:1.5px solid var(--line); border-radius:24px; padding:28px 30px; box-shadow:var(--shadow-lg); position:relative; overflow:hidden}
+  .hero::after{content:"🐰"; position:absolute; right:-14px; bottom:-26px; font-size:120px; opacity:.06; transform:rotate(-8deg)}
+  .kicker{font-family:var(--display); font-weight:700; letter-spacing:.15em; font-size:12px; color:var(--orange-deep); text-transform:uppercase; margin:0 0 9px}
+  h1.title{font-family:var(--display); font-weight:900; color:var(--navy); font-size:clamp(23px,4vw,33px); line-height:1.35; margin:0}
+  h1.title .hl{background:linear-gradient(transparent 62%, #FFD9BE 62%); padding:0 .1em}
+  .lede{font-size:14.5px; color:var(--navy-2); margin:12px 0 0; max-width:62ch}
+
+  .aud-switch{display:flex; gap:8px; margin-top:18px; align-items:center; flex-wrap:wrap}
+  .aud-switch .lab{font-size:12.5px; color:var(--muted); font-family:var(--display); font-weight:700}
+  .audbtn{border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:8px 16px; font-family:var(--display); font-weight:700; font-size:13.5px; color:var(--navy-2); cursor:pointer; transition:.16s}
+  .audbtn:hover{border-color:var(--orange)}
+  .audbtn.on{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .audbtn.on.eng{background:var(--navy)}
+  .audbtn.on.non{background:var(--mint-deep); border-color:var(--mint-deep)}
+
+  nav.tabs{position:sticky; top:0; z-index:30; background:rgba(255,248,241,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); margin-top:20px; padding:10px 0; border-bottom:1.5px solid var(--line)}
+  .tabs-inner{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none}
+  .tabs-inner::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto; border:1.5px solid var(--line); background:#fff; color:var(--navy-2); font-family:var(--display); font-weight:700; font-size:13.5px; padding:9px 15px; border-radius:999px; cursor:pointer; transition:.18s; white-space:nowrap}
+  .tab:hover{border-color:var(--orange); color:var(--orange-deep)}
+  .tab.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+
+  main{padding:26px 0 70px}
+  section.panel{display:none; animation:fade .35s ease}
+  section.panel.active{display:block}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .panel-head{margin-bottom:16px}
+  .panel-head .eyebrow{font-family:var(--display); font-weight:700; font-size:12px; letter-spacing:.12em; color:var(--orange-deep); text-transform:uppercase}
+  .panel-head h2{font-family:var(--display); font-weight:900; color:var(--navy); font-size:23px; margin:5px 0 6px}
+  .panel-head p{margin:0; color:var(--muted); font-size:14px}
+
+  .ai-note{background:var(--mint-soft); border:1.5px solid #C2EBE1; border-radius:12px; padding:12px 15px; font-size:13px; color:var(--navy-2); margin:14px 0}
+  .ai-note b{color:var(--mint-deep)}
+
+  .btn{font-family:var(--display); font-weight:700; font-size:14px; border:none; cursor:pointer; padding:12px 22px; border-radius:999px; transition:.18s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary{background:var(--orange); color:#fff; box-shadow:0 6px 16px rgba(255,122,47,.3)}
+  .btn-primary:hover{background:var(--orange-deep); transform:translateY(-2px)}
+  .btn-primary:disabled{background:#E7CFBE; box-shadow:none; cursor:wait; transform:none}
+  .btn-ghost{background:#fff; color:var(--navy); border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--orange); color:var(--orange-deep)}
+  .btn-mint{background:var(--mint); color:#fff}
+  .btn-mint:hover{background:var(--mint-deep); transform:translateY(-2px)}
+
+  /* learning cards */
+  .lcard{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:17px 19px; margin-bottom:12px; box-shadow:var(--shadow)}
+  .lcard .lh{display:flex; gap:10px; align-items:center; margin-bottom:7px; flex-wrap:wrap}
+  .lcard .ln{font-family:var(--display); font-weight:900; color:var(--navy); font-size:16px}
+  .lcard .shop{font-size:12px; color:var(--muted)}
+  .lcard p{margin:0; font-size:14.5px; color:var(--navy-2)}
+  .lcard .pl{display:inline-flex; align-items:center; gap:5px; margin-top:9px; font-size:12.5px; color:var(--orange-deep); text-decoration:none; font-weight:700}
+  .pchip{font-family:var(--mono); font-size:10.5px; font-weight:600; color:var(--mint-deep); background:var(--mint-soft); padding:2px 8px; border-radius:6px}
+
+  /* diagram */
+  #diagram{width:100%; overflow-x:auto; border-radius:14px; background:#fff; border:1.5px solid var(--line); box-shadow:var(--shadow)}
+  #diagram svg{width:100%; height:auto; min-width:680px; display:block}
+  .dl-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+
+  /* ppt preview */
+  .slides{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:14px 0}
+  .slidecard{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:12px 13px; box-shadow:var(--shadow); font-size:12.5px}
+  .slidecard .sn{font-family:var(--mono); font-size:10.5px; color:var(--orange-deep); font-weight:600}
+  .slidecard b{font-family:var(--display); color:var(--navy); display:block; margin-top:3px; font-size:13px}
+  .status{margin-top:12px; font-size:13px; color:var(--navy-2); min-height:20px}
+
+  /* papers */
+  .gsearch{width:100%; padding:13px 16px; border:1.5px solid var(--line); border-radius:12px; font-family:var(--body); font-size:14.5px; margin-bottom:14px; background:#fff}
+  .gsearch:focus{outline:none; border-color:var(--orange)}
+  .filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .chip{border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:6px 13px; font-family:var(--display); font-weight:700; font-size:12.5px; cursor:pointer; color:var(--navy-2); transition:.15s}
+  .chip:hover{border-color:var(--orange)}
+  .chip.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .paper{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:16px 19px; margin-bottom:11px; box-shadow:var(--shadow)}
+  .paper .pmeta{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px}
+  .layer-tag{font-family:var(--display); font-weight:900; font-size:12px; color:var(--orange-deep); background:var(--orange-soft); padding:3px 10px; border-radius:7px}
+  .peer{font-family:var(--mono); font-size:10.5px; font-weight:600; color:var(--mint-deep); background:var(--mint-soft); padding:3px 8px; border-radius:6px}
+  .paper h3{font-family:var(--display); font-weight:900; color:var(--navy); font-size:15.5px; margin:2px 0 1px; line-height:1.5}
+  .paper .en{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-bottom:7px}
+  .paper .pfoot{display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--muted)}
+  .paper .vn{font-weight:700; color:var(--navy-2)}
+  .readlink{font-family:var(--display); font-weight:700; font-size:12.5px; color:#fff; background:var(--orange); padding:7px 15px; border-radius:999px; text-decoration:none; transition:.16s}
+  .readlink:hover{background:var(--orange-deep)}
+
+  /* sparring chat */
+  .chat-quick{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px}
+  .qchip{border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:7px 13px; font-family:var(--display); font-weight:700; font-size:12.5px; color:var(--navy-2); cursor:pointer; transition:.15s}
+  .qchip:hover{border-color:var(--orange); color:var(--orange-deep)}
+  .chatwin{background:#fff; border:1.5px solid var(--line); border-radius:var(--r); padding:16px; height:420px; overflow-y:auto; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:12px}
+  .msg{max-width:85%; padding:12px 15px; border-radius:16px; font-size:14.5px; line-height:1.8; white-space:pre-wrap; word-break:break-word}
+  .msg.bot{align-self:flex-start; background:var(--cream); border:1.5px solid var(--line); border-bottom-left-radius:5px}
+  .msg.bot .who{font-family:var(--display); font-weight:700; color:var(--orange-deep); font-size:12.5px; margin-bottom:5px}
+  .msg.user{align-self:flex-end; background:var(--navy); color:#fff; border-bottom-right-radius:5px}
+  .chatbar{display:flex; gap:10px; margin-top:13px; align-items:flex-end}
+  .chatbar textarea{flex:1; padding:13px 15px; border:1.5px solid var(--line); border-radius:14px; font-family:var(--body); font-size:14.5px; resize:none; min-height:50px; max-height:140px; background:#fff; line-height:1.6}
+  .chatbar textarea:focus{outline:none; border-color:var(--orange)}
+  .send{flex:0 0 auto; background:var(--orange); color:#fff; border:none; border-radius:14px; padding:0 22px; height:50px; font-family:var(--display); font-weight:700; font-size:14.5px; cursor:pointer}
+  .send:hover{background:var(--orange-deep)}
+  .send:disabled{background:#E7CFBE; cursor:not-allowed}
+  .spinner{display:inline-block; width:15px; height:15px; border:2.5px solid var(--orange-soft); border-top-color:var(--orange); border-radius:50%; animation:spin .7s linear infinite; vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:11px 20px; border-radius:999px; font-family:var(--display); font-weight:700; font-size:13.5px; opacity:0; pointer-events:none; transition:.25s; z-index:90}
+  .toast.show{opacity:1}
+
+  footer{border-top:1.5px solid var(--line); padding:24px 0 50px; text-align:center; color:var(--muted); font-size:12.5px}
+  footer .sig{font-family:var(--display); font-weight:700; color:var(--navy-2)}
+  @media(max-width:560px){ .hero{padding:24px 20px} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="site">
+    <div class="brandrow">
+      <span class="badge"><span class="dot"></span>うさうさ研修工房</span>
+      <span class="tagline">面白きこともなき世を面白く</span>
+    </div>
+    <div class="hero">
+      <p class="kicker">Papers · Diagram PPT · Sparring</p>
+      <h1 class="title">ハーネスエンジニアリング<br><span class="hl">論文検索・図解PPT・壁打ち</span> 🐰</h1>
+      <p class="lede">査読付き論文で学び、図解スライド（.pptx）をその場でダウンロードし、うさうさ先生と壁打ちできる一体型ツール。下のスイッチで<b>エンジニア向け／非IT向け</b>を切り替えると、解説・PPT・壁打ちの語り口が変わります。</p>
+      <div class="aud-switch">
+        <span class="lab">表示モード：</span>
+        <button class="audbtn eng on" data-a="eng">🛠️ エンジニア向け</button>
+        <button class="audbtn non" data-a="non">🫧 非IT向け</button>
+      </div>
+    </div>
+  </header>
+</div>
+
+<nav class="tabs">
+  <div class="wrap">
+    <div class="tabs-inner">
+      <button class="tab active" data-t="learn">🧩 学習サポート（図解）</button>
+      <button class="tab" data-t="ppt">📊 図解PPTを作る</button>
+      <button class="tab" data-t="papers">📚 論文検索</button>
+      <button class="tab" data-t="spar">🧱 壁打ち</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+  <!-- LEARN -->
+  <section class="panel active" id="panel-learn">
+    <div class="panel-head">
+      <div class="eyebrow">Learn — 図解で全体像</div>
+      <h2>ハーネスの構成図と、各レイヤーの要点</h2>
+      <p>「Agent = Model + Harness」を1枚に。図はPNGで保存できます。各レイヤーの解説はモードで切り替わります。</p>
+    </div>
+    <div id="diagram"></div>
+    <div class="dl-row">
+      <button class="btn btn-ghost" id="dlPng">図解をPNGで保存</button>
+      <button class="btn btn-primary" onclick="document.querySelector('.tab[data-t=&quot;ppt&quot;]').click()">この内容をPPTにする →</button>
+    </div>
+    <div id="learnCards" style="margin-top:18px"></div>
+  </section>
+
+  <!-- PPT -->
+  <section class="panel" id="panel-ppt">
+    <div class="panel-head">
+      <div class="eyebrow">Export — 図解PPT</div>
+      <h2>図解スライド（.pptx）をダウンロード</h2>
+      <p>表紙＋構成図＋各レイヤー＋根拠論文の約11枚。文字や図はそのまま編集できます。語り口は表示モードに連動。</p>
+    </div>
+    <div class="slides" id="slidePreview"></div>
+    <div class="dl-row">
+      <button class="btn btn-primary" id="dlPpt">PowerPoint(.pptx)をダウンロード</button>
+      <button class="btn btn-ghost" id="dlPngPpt">うまくいかない時：図解をPNGで保存</button>
+    </div>
+    <div class="status" id="pptStatus"></div>
+    <div class="ai-note">💡 .pptx生成は外部ライブラリ（PptxGenJS）を一度だけ読み込みます。社内などで読み込めない場合は、右のPNG保存をスライドに貼ってお使いください。</div>
+  </section>
+
+  <!-- PAPERS -->
+  <section class="panel" id="panel-papers">
+    <div class="panel-head">
+      <div class="eyebrow">Search — 信頼できる論文</div>
+      <h2>査読付き論文を検索する</h2>
+      <p>掲載8本はすべて査読付きトップ会議・ジャーナル。キーワードやレイヤーで絞り込み、本文（無料）へ。</p>
+    </div>
+    <input class="gsearch" id="gsearch" placeholder="🔍 キーワードで検索（例：ツール、検証、メモリ、ループ）" />
+    <div class="filters" id="filters"></div>
+    <div id="paperList"></div>
+  </section>
+
+  <!-- SPARRING -->
+  <section class="panel" id="panel-spar">
+    <div class="panel-head">
+      <div class="eyebrow">Sparring — 壁打ち</div>
+      <h2>うさうさ先生と壁打ちする</h2>
+      <p id="sparDesc"></p>
+    </div>
+    <div class="ai-note">💡 壁打ち（会話AI）はおまけです。Claudeのアーティファクト内でのみ動きます。学習サポート・図解PPT・論文検索はAIなしで使えます。</div>
+    <div class="chat-quick" id="chatQuick"></div>
+    <div class="chatwin" id="chatWin"></div>
+    <div class="chatbar">
+      <textarea id="chatInput" placeholder="思っていること・説明したいことを打ち込んでください（Enterで送信 / Shift+Enterで改行）"></textarea>
+      <button class="send" id="chatSend">送信</button>
+    </div>
+    <div style="margin-top:10px; text-align:right"><button class="btn btn-ghost" id="chatReset" style="padding:8px 16px; font-size:12.5px">壁打ちをリセット</button></div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="sig">🐰 うさうさ先生 ／ うさうさ研修工房</div>
+    <div style="margin-top:6px">論文検索・図解PPT・壁打ち（エンジニア/非IT）｜ AIオプション設計</div>
+    <div style="margin-top:6px; font-size:11.5px">論文はすべて実在・査読付き（ReAct, Toolformer, Generative Agents, SWE-bench, LLM-as-a-Judge, Lost in the Middle, ToolEmu, LLM Agent Survey）</div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   うさうさ研修工房 — Papers / Diagram-PPT / Sparring
+   vanilla JS / AI-optional / 査読付き論文URLは検証済み
+   ============================================================ */
+let audience='eng'; // 'eng' | 'non'
+
+const SURVEY={layer:'全体像', shop:'お店全体',
+  jp:'大規模言語モデル・エージェントの台頭と可能性：サーベイ', en:'The Rise and Potential of LLM Based Agents: A Survey',
+  venue:'Sci China Inf Sci 2025 / arXiv', url:'https://arxiv.org/abs/2309.07864'};
+
+const LAYERS=[
+  {key:'context', name:'指示・コンテキスト', shop:'お品書き', cMint:false,
+   eng:'システムプロンプト＋与える知識＋文脈設計。何を文脈に載せるかが精度を左右する（長文では中央の情報を取りこぼしやすい）。',
+   non:'「うちはとんこつ専門、辛さは3段階」というお品書き。ここが曖昧だと、腕がよくても違う一杯が出ます。',
+   jp:'失われた中央：言語モデルは長い文脈をどう使うか', en:'Lost in the Middle', venue:'TACL 2024', url:'https://arxiv.org/abs/2307.03172'},
+  {key:'tools', name:'ツール実行', shop:'厨房の道具',
+   eng:'tool calling。モデルは行動を提案、ハーネスがスキーマ検証・権限・予算を確認して実行。MCPで外部接続。',
+   non:'包丁や冷蔵庫を渡して、はじめて料理人は現実に手を出せます。道具の受け渡しの仕組みです。',
+   jp:'Toolformer：言語モデルは自分で道具の使い方を学べる', en:'Toolformer', venue:'NeurIPS 2023', url:'https://arxiv.org/abs/2302.04761'},
+  {key:'memory', name:'メモリ・状態', shop:'常連ノート',
+   eng:'短期/長期メモリ。要約・取捨選択して保持する。LLMは標準でセッション間の記憶を持たない。',
+   non:'「あの方はネギ抜き」を書き留める常連ノート。次に来たとき、ゼロから聞き直さずに済みます。',
+   jp:'生成エージェント：人間行動のインタラクティブな模倣', en:'Generative Agents', venue:'UIST 2023', url:'https://arxiv.org/abs/2304.03442'},
+  {key:'loop', name:'エージェントループ', shop:'注文→調理→配膳',
+   eng:'観察→思考→行動の反復制御。終了条件と暴走防止（最大回数）が必須。ReActがその原型。',
+   non:'注文を受け、作り、出し、次へ。この回転を止めず・暴走させずに回すのが店長の腕です。',
+   jp:'ReAct：推論と行動の統合', en:'ReAct', venue:'ICLR 2023', url:'https://arxiv.org/abs/2210.03629'},
+  {key:'verify', name:'ガードレール・検証', shop:'味見',
+   eng:'決定論的（テスト/型/リンタ）＋推論的（LLM-as-judge）。失敗は再試行でなく構造で潰す。',
+   non:'味見と賞味期限チェック。合っているか確かめてから、お客様に出します。',
+   jp:'LLMを審査員にする：MT-Bench と Chatbot Arena', en:'LLM-as-a-Judge', venue:'NeurIPS 2023', url:'https://arxiv.org/abs/2306.05685'},
+  {key:'obs', name:'可観測性・評価', shop:'売上日報',
+   eng:'トレーシングで全ステップ記録。Evalは「モデル＋ハーネス」を一体で測る（モデル単体の点数では不十分）。',
+   non:'防犯カメラと売上日報。何が起きたか巻き戻して見られるから、原因をつぶせます。',
+   jp:'SWE-bench：実世界のGitHub課題を解けるか', en:'SWE-bench', venue:'ICLR 2024', url:'https://arxiv.org/abs/2310.06770'},
+  {key:'sandbox', name:'サンドボックス・安全', shop:'閉じた厨房',
+   eng:'権限・予算上限・サンドボックスで構造的に封じる。「お願い」より「できない仕組み」。',
+   non:'立ち入り禁止区域と食材費の上限。どんなに張り切っても、大事故にはなりません。',
+   jp:'擬似サンドボックスでLMエージェントのリスクを洗い出す', en:'ToolEmu', venue:'ICLR 2024', url:'https://arxiv.org/abs/2309.15817'}
+];
+const ALLPAPERS=[{...SURVEY,key:'survey',name:'全体像'},...LAYERS];
+
+/* ---------- TABS ---------- */
+const tabs=document.querySelectorAll('.tab');
+const panels={learn:'panel-learn', ppt:'panel-ppt', papers:'panel-papers', spar:'panel-spar'};
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('active')); t.classList.add('active');
+  Object.values(panels).forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(panels[t.dataset.t]).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+
+/* ---------- AUDIENCE SWITCH ---------- */
+document.querySelectorAll('.audbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.audbtn').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); audience=b.dataset.a;
+  renderLearnCards(); updateSparDesc();
+}));
+
+/* ---------- DIAGRAM (SVG) ---------- */
+const W=780,H=486;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function buildSVG(){
+  const gap=14, cols=4, cw=(W-96-gap*(cols-1))/cols, ch=96, top=150;
+  const r1=LAYERS.slice(0,4), r2=LAYERS.slice(4), pos=[];
+  r1.forEach((c,i)=>pos.push({c,x:48+i*(cw+gap),y:top}));
+  const r2w=r2.length*cw+(r2.length-1)*gap;
+  r2.forEach((c,i)=>pos.push({c,x:(W-r2w)/2+i*(cw+gap),y:top+ch+gap}));
+  let cards='';
+  pos.forEach(({c,x,y})=>{cards+=`<g>
+    <rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="13" fill="#FFFFFF" stroke="#F0E2D4" stroke-width="1.5"/>
+    <text x="${x+cw/2}" y="${y+34}" text-anchor="middle" font-family="'Zen Maru Gothic',sans-serif" font-weight="900" font-size="15" fill="#182A4E">${esc(c.name)}</text>
+    <text x="${x+cw/2}" y="${y+57}" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11.5" fill="#6E7686">🍜 ${esc(c.shop)}</text>
+    <text x="${x+cw/2}" y="${y+78}" text-anchor="middle" font-family="'Source Code Pro',monospace" font-size="10" fill="#11A187">${esc(c.venue.split(' (')[0])}</text></g>`;});
+  const mw=300,mh=58,mx=(W-mw)/2,my=78;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="0" width="${W}" height="${H}" rx="20" fill="#FFFDFA"/>
+    <text x="${W/2}" y="40" text-anchor="middle" font-family="'Zen Maru Gothic',sans-serif" font-weight="900" font-size="22" fill="#182A4E">AIエージェント ＝ モデル ＋ ハーネス</text>
+    <rect x="24" y="62" width="${W-48}" height="${H-92}" rx="18" fill="none" stroke="#FFD6BC" stroke-width="2" stroke-dasharray="2 6"/>
+    <text x="40" y="${H-22}" font-family="'Zen Maru Gothic',sans-serif" font-weight="700" font-size="12.5" fill="#E8631C">ハーネス（料理人の周りの仕組み一式）＝ うさうさラーメン店のお店全体</text>
+    <rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="14" fill="#DBF6EF" stroke="#11A187" stroke-width="2"/>
+    <text x="${W/2}" y="${my+25}" text-anchor="middle" font-family="'Zen Maru Gothic',sans-serif" font-weight="900" font-size="16" fill="#0E5A4C">モデル ＝ 料理人（LLM本体）</text>
+    <text x="${W/2}" y="${my+45}" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11.5" fill="#11A187">考える頭脳。これだけではお店は回らない</text>
+    ${cards}
+    <text x="${W-40}" y="${H-22}" text-anchor="end" font-family="'Noto Sans JP',sans-serif" font-size="10.5" fill="#6E7686">うさうさ研修工房 🐰</text>
+  </svg>`;
+}
+document.getElementById('diagram').innerHTML=buildSVG();
+
+function toast(m){const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1900);}
+function pngFromSVG(filename){
+  const svgEl=document.querySelector('#diagram svg');
+  const xml=new XMLSerializer().serializeToString(svgEl);
+  const url='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(xml)));
+  const img=new Image();
+  img.onload=()=>{const sc=2,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);x.fillStyle='#FFFDFA';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);c.toBlob(b=>{const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;a.click();URL.revokeObjectURL(u);toast('PNGを保存しました ✓');});};
+  img.onerror=()=>toast('PNG化に失敗しました');
+  img.src=url;
+}
+document.getElementById('dlPng').addEventListener('click',()=>pngFromSVG('harness-architecture.png'));
+document.getElementById('dlPngPpt').addEventListener('click',()=>pngFromSVG('harness-architecture.png'));
+
+/* ---------- LEARN CARDS ---------- */
+function renderLearnCards(){
+  const box=document.getElementById('learnCards');
+  box.innerHTML='<div style="font-family:var(--display);font-weight:900;color:var(--navy);font-size:16px;margin:6px 0 12px">各レイヤーの要点（'+(audience==='eng'?'エンジニア向け':'非IT向け')+'）</div>'+
+    LAYERS.map(c=>`<div class="lcard">
+      <div class="lh"><span class="ln">${c.name}</span><span class="shop">🍜 ${c.shop}</span><span class="pchip">${c.venue.split(' (')[0]}</span></div>
+      <p>${audience==='eng'?c.eng:c.non}</p>
+      <a class="pl" href="${c.url}" target="_blank" rel="noopener">📄 根拠論文：${c.en}（査読済み）→</a>
+    </div>`).join('');
+}
+renderLearnCards();
+
+/* ---------- PPT PREVIEW + GENERATION ---------- */
+const slideOutline=[
+  {n:'01',t:'表紙'},{n:'02',t:'Agent = Model + Harness'},{n:'03',t:'構成図（ラーメン店マップ）'},
+  ...LAYERS.map((c,i)=>({n:String(i+4).padStart(2,'0'),t:c.name})),
+  {n:'11',t:'根拠論文（査読付き）＋まとめ'}
+];
+document.getElementById('slidePreview').innerHTML=slideOutline.map(s=>`<div class="slidecard"><div class="sn">SLIDE ${s.n}</div><b>${s.t}</b></div>`).join('');
+
+const PPTX_CDNS=[
+  'https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js',
+  'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
+  'https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js',
+  'https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'
+];
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});}
+function getPptxCtor(){return window.PptxGenJS||window.pptxgen||window.pptxgenjs||null;}
+async function ensurePptx(){
+  if(getPptxCtor()) return getPptxCtor();
+  for(const u of PPTX_CDNS){ try{ await loadScript(u); if(getPptxCtor()) return getPptxCtor(); }catch(e){} }
+  throw new Error('ライブラリを読み込めませんでした');
+}
+
+const NAVY='182A4E', ORANGE='FF7A2F', ORANGESOFT='FFE8D8', MINT='1FBE9E', MINTSOFT='DBF6EF', CREAM='FFFDFA', LINE='F0E2D4', GREY='6E7686', INK='2A3140';
+const FONT='Meiryo';
+function box(slide,P,x,y,w,h,fill,line){ slide.addShape(P.ShapeType.roundRect,{x,y,w,h,fill:{color:fill},line:{color:line,width:1},rectRadius:0.08}); }
+
+async function generatePPT(){
+  const status=document.getElementById('pptStatus'); const btn=document.getElementById('dlPpt');
+  btn.disabled=true; status.innerHTML='<span class="spinner"></span> ライブラリを読み込み、スライドを生成しています…';
+  let Pptx;
+  try{ Pptx=await ensurePptx(); }
+  catch(e){ status.innerHTML='⚠️ .pptxライブラリを読み込めませんでした（オフライン/制限環境の可能性）。右の「図解をPNGで保存」をスライドに貼ってお使いください。'; btn.disabled=false; return; }
+  try{
+    const audLabel=audience==='eng'?'エンジニア向け':'非IT向け';
+    const pptx=new Pptx(); pptx.layout='LAYOUT_16x9'; // 10 x 5.625 in
+    const txt=(c)=>audience==='eng'?c.eng:c.non;
+
+    // 1 表紙
+    let s=pptx.addSlide(); s.background={color:CREAM};
+    box(s,pptx,0.6,1.5,8.8,2.6,'FFFFFF',LINE);
+    s.addText('ハーネスエンジニアリング入門',{x:0.8,y:1.75,w:8.4,h:0.8,fontFace:FONT,fontSize:30,bold:true,color:NAVY});
+    s.addText('AIエージェント ＝ モデル ＋ ハーネス',{x:0.8,y:2.6,w:8.4,h:0.6,fontFace:FONT,fontSize:18,color:ORANGE,bold:true});
+    s.addText('2026年、主役は「賢いモデル選び」から「モデルの周りの設計」へ。',{x:0.8,y:3.2,w:8.4,h:0.5,fontFace:FONT,fontSize:13,color:INK});
+    s.addText(`${audLabel}  ／  うさうさ研修工房 🐰`,{x:0.8,y:4.4,w:8.4,h:0.4,fontFace:FONT,fontSize:12,color:GREY});
+
+    // 2 equation
+    s=pptx.addSlide(); s.background={color:CREAM};
+    s.addText('Agent = Model + Harness',{x:0.5,y:0.45,w:9,h:0.6,fontFace:FONT,fontSize:24,bold:true,color:NAVY});
+    box(s,pptx,0.6,2.0,2.6,1.6,MINTSOFT,MINT);
+    s.addText([{text:'Model\n',options:{fontSize:18,bold:true,color:'0E5A4C'}},{text:'考える頭脳（LLM）',options:{fontSize:12,color:'11A187'}}],{x:0.6,y:2.0,w:2.6,h:1.6,align:'center',fontFace:FONT});
+    s.addText('＋',{x:3.25,y:2.45,w:0.6,h:0.7,align:'center',fontFace:FONT,fontSize:30,bold:true,color:NAVY});
+    box(s,pptx,3.9,2.0,2.6,1.6,ORANGESOFT,ORANGE);
+    s.addText([{text:'Harness\n',options:{fontSize:18,bold:true,color:'9A3B12'}},{text:'頭脳を活かす仕組み一式',options:{fontSize:12,color:'9A3B12'}}],{x:3.9,y:2.0,w:2.6,h:1.6,align:'center',fontFace:FONT});
+    s.addText('＝',{x:6.55,y:2.45,w:0.6,h:0.7,align:'center',fontFace:FONT,fontSize:30,bold:true,color:NAVY});
+    box(s,pptx,7.2,2.0,2.6,1.6,'FFFFFF',LINE);
+    s.addText([{text:'Agent\n',options:{fontSize:18,bold:true,color:NAVY}},{text:'仕事をやり切るAI',options:{fontSize:12,color:GREY}}],{x:7.2,y:2.0,w:2.6,h:1.6,align:'center',fontFace:FONT});
+    s.addText('賢いモデルより、良いハーネス。実力＝モデル＋足場の合計。',{x:0.6,y:4.4,w:8.8,h:0.5,fontFace:FONT,fontSize:14,italic:true,color:INK});
+
+    // 3 map
+    s=pptx.addSlide(); s.background={color:CREAM};
+    s.addText('構成図：うさうさラーメン店のお店全体',{x:0.5,y:0.4,w:9,h:0.6,fontFace:FONT,fontSize:22,bold:true,color:NAVY});
+    box(s,pptx,3.55,1.05,2.9,0.7,MINTSOFT,MINT);
+    s.addText('モデル＝料理人（LLM）',{x:3.55,y:1.05,w:2.9,h:0.7,align:'center',fontFace:FONT,fontSize:13,bold:true,color:'0E5A4C'});
+    const gx=0.45, gw=2.22, gh=0.95, gapx=0.13, gy1=2.0, gy2=3.1;
+    LAYERS.slice(0,4).forEach((c,i)=>{const x=gx+i*(gw+gapx); box(s,pptx,x,gy1,gw,gh,'FFFFFF',LINE);
+      s.addText([{text:c.name+'\n',options:{fontSize:12,bold:true,color:NAVY}},{text:'🍜 '+c.shop,options:{fontSize:9,color:GREY}}],{x,y:gy1,w:gw,h:gh,align:'center',fontFace:FONT});});
+    const r2=LAYERS.slice(4); const r2w=r2.length*gw+(r2.length-1)*gapx; const sx=(10-r2w)/2;
+    r2.forEach((c,i)=>{const x=sx+i*(gw+gapx); box(s,pptx,x,gy2,gw,gh,'FFFFFF',LINE);
+      s.addText([{text:c.name+'\n',options:{fontSize:12,bold:true,color:NAVY}},{text:'🍜 '+c.shop,options:{fontSize:9,color:GREY}}],{x,y:gy2,w:gw,h:gh,align:'center',fontFace:FONT});});
+    s.addText('料理人だけではお店は回らない。注文・配膳・味見・レジ…その全体がハーネス。',{x:0.5,y:4.35,w:9,h:0.5,fontFace:FONT,fontSize:12,color:INK});
+
+    // 4..10 layers
+    LAYERS.forEach((c,i)=>{
+      const sl=pptx.addSlide(); sl.background={color:CREAM};
+      sl.addText(`${i+1}. ${c.name}`,{x:0.5,y:0.45,w:9,h:0.7,fontFace:FONT,fontSize:24,bold:true,color:NAVY});
+      box(sl,pptx,0.6,1.45,3.0,2.6,MINTSOFT,MINT);
+      sl.addText([{text:'🍜 ラーメン店では\n',options:{fontSize:12,bold:true,color:'0E5A4C'}},{text:c.shop,options:{fontSize:16,bold:true,color:'0E5A4C'}}],{x:0.6,y:1.9,w:3.0,h:1.0,align:'center',fontFace:FONT});
+      box(sl,pptx,3.95,1.45,5.45,2.6,'FFFFFF',LINE);
+      sl.addText(txt(c),{x:4.2,y:1.7,w:4.95,h:2.1,fontFace:FONT,fontSize:15,color:INK,valign:'top',lineSpacingMultiple:1.25});
+      sl.addText([{text:'根拠（査読済み）：',options:{bold:true,color:NAVY}},{text:`${c.en} — ${c.jp}（${c.venue}）  ${c.url}`,options:{color:'9A3B12'}}],{x:0.6,y:4.45,w:8.8,h:0.6,fontFace:FONT,fontSize:10.5});
+    });
+
+    // 11 papers + summary
+    s=pptx.addSlide(); s.background={color:CREAM};
+    s.addText('根拠とした査読付き論文',{x:0.5,y:0.4,w:9,h:0.6,fontFace:FONT,fontSize:22,bold:true,color:NAVY});
+    const rows=[[{text:'レイヤー',options:{bold:true,color:'FFFFFF',fill:{color:NAVY}}},{text:'論文 / 会場（査読）',options:{bold:true,color:'FFFFFF',fill:{color:NAVY}}}]];
+    ALLPAPERS.forEach(p=>rows.push([{text:p.name||p.layer,options:{color:NAVY,bold:true}},{text:`${p.en} — ${p.venue}　${p.url}`,options:{color:INK}}]));
+    s.addTable(rows,{x:0.5,y:1.15,w:9,colW:[2.2,6.8],fontFace:FONT,fontSize:10.5,border:{type:'solid',color:LINE,pt:1},valign:'middle',rowH:0.34});
+    s.addText('賢いモデルより、良いハーネス。失敗は再試行でなく構造で潰す。',{x:0.5,y:4.85,w:9,h:0.4,fontFace:FONT,fontSize:13,italic:true,color:ORANGE,bold:true});
+
+    await pptx.writeFile({fileName:`ハーネスエンジニアリング図解_${audLabel}.pptx`});
+    status.innerHTML='✅ .pptx をダウンロードしました（'+audLabel+'・全'+slideOutline.length+'枚）。';
+  }catch(e){
+    status.innerHTML='⚠️ 生成中にエラーが発生しました（'+e.message+'）。右の「図解をPNGで保存」をお試しください。';
+  }finally{ btn.disabled=false; }
+}
+document.getElementById('dlPpt').addEventListener('click',generatePPT);
+
+/* ---------- PAPERS SEARCH ---------- */
+const filterDefs=['すべて',...ALLPAPERS.map(p=>p.name||p.layer)];
+let curFilter='すべて', curQuery='';
+const fEl=document.getElementById('filters');
+filterDefs.forEach((f,i)=>{const c=document.createElement('button');c.className='chip'+(i===0?' active':'');c.textContent=f;
+  c.addEventListener('click',()=>{curFilter=f;document.querySelectorAll('#filters .chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');renderPapers();});fEl.appendChild(c);});
+function renderPapers(){
+  const list=document.getElementById('paperList'); const q=curQuery.trim().toLowerCase();
+  const items=ALLPAPERS.filter(p=>{
+    const okF=curFilter==='すべて'||(p.name||p.layer)===curFilter;
+    const hay=((p.name||p.layer)+p.jp+p.en+p.venue+(p.eng||'')+(p.non||'')+(p.shop||'')).toLowerCase();
+    return okF && (!q||hay.includes(q));
+  });
+  list.innerHTML = items.length ? items.map(p=>`<div class="paper">
+    <div class="pmeta"><span class="layer-tag">${p.name||p.layer}</span><span class="peer">✓ 査読済み</span><span class="shop" style="font-size:12px;color:var(--muted)">${p.shop?'🍜 '+p.shop:''}</span></div>
+    <h3>${p.jp}</h3><div class="en">${p.en}</div>
+    <div class="pfoot"><span class="vn">${p.venue}</span><a class="readlink" href="${p.url}" target="_blank" rel="noopener">本文を読む（無料）→</a></div>
+  </div>`).join('') : '<p style="color:var(--muted)">該当する論文がありません。別のキーワードをお試しください。</p>';
+}
+renderPapers();
+document.getElementById('gsearch').addEventListener('input',e=>{curQuery=e.target.value;renderPapers();});
+
+/* ---------- SPARRING (audience-tuned chat) ---------- */
+const SPAR_SYS={
+  eng:`あなたは「うさうさ先生🐰」、ただし今は経験豊富なエンジニアの壁打ち相手（レビュアー）です。相手のハーネス設計や理解に対し、鋭く建設的に問い返してください。抜けがちな観点（検証・可観測性・安全境界・終了条件/暴走防止・コスト上限・評価の妥当性）を突き、答えを全部与えず「なぜ？」「その場合どうする？」と考えを引き出す。簡潔・実務的に、1回200〜350字。Markdown記号やコードブロックは使わず、挨拶や免責は省く。`,
+  non:`あなたは「うさうさ先生🐰」。非ITの方の壁打ち相手です。相手の言いたいことをやさしく受け止め、必要なら「うさうさラーメン店（料理人=AIの頭脳、お店全体=ハーネス）」のたとえで言い換えて、「つまりこういうこと？」と要約して返してください。専門用語は最小限に噛み砕き、最後に軽い確認の問いを1つ添える。1回200〜350字。Markdown記号は使わず、挨拶や免責は省く。`
+};
+const chatWin=document.getElementById('chatWin'), chatInput=document.getElementById('chatInput'), chatSend=document.getElementById('chatSend');
+let sparHistory=[];
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function addBubble(role,text,typing){const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'bot');
+  el.innerHTML=role==='user'?escapeHtml(text):`<div class="who">🐰 うさうさ先生</div>${typing?text:escapeHtml(text)}`;
+  chatWin.appendChild(el);chatWin.scrollTop=chatWin.scrollHeight;return el;}
+function sparGreet(){chatWin.innerHTML='';
+  addBubble('bot', audience==='eng'
+    ? 'エンジニア向け壁打ちモードです。あなたの理解や設計をぶつけてください。検証・可観測性・安全境界・終了条件あたりを容赦なく突きます。まずは「いま作ろうとしているエージェント」か「あやしい所」をどうぞ。'
+    : '非IT向け壁打ちモードです。むずかしく考えなくて大丈夫。「AIでこんなことしたい」「ここがピンとこない」を、そのまま言葉にしてください。ラーメン店のたとえで一緒に整理します。');
+}
+function updateSparDesc(){
+  document.getElementById('sparDesc').textContent = audience==='eng'
+    ? '考えや設計をぶつけると、抜けている観点を突き返します。理解を尖らせるための相手役です。'
+    : 'やりたいこと・もやもやを話すと、やさしく整理して言い換えます。安心して打ち込んでください。';
+  if(sparHistory.length===0) sparGreet();
+}
+updateSparDesc(); sparGreet();
+
+async function callClaudeChat(history,system){
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system,messages:history})});
+  if(!res.ok) throw new Error('status '+res.status);
+  const d=await res.json(); return d.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+}
+async function sendSpar(preset){
+  const v=(preset!==undefined?preset:chatInput.value).trim(); if(!v) return;
+  addBubble('user',v); sparHistory.push({role:'user',content:v});
+  chatInput.value=''; chatInput.style.height='50px'; chatSend.disabled=true;
+  const typing=addBubble('bot','<span class="spinner"></span> 考えています…',true);
+  try{
+    const reply=await callClaudeChat(sparHistory,SPAR_SYS[audience]);
+    typing.remove(); addBubble('bot',reply); sparHistory.push({role:'assistant',content:reply});
+  }catch(err){
+    typing.remove(); sparHistory.pop();
+    addBubble('bot',`いま会話AIにつながりませんでした（${err.message}）。壁打ち（会話）はClaudeのアーティファクト内でのみ動きます。オフラインのときは「🧩 学習サポート」や「📚 論文検索」をご利用ください。`);
+  }finally{ chatSend.disabled=false; chatInput.focus(); }
+}
+const quick={
+  eng:[{t:'🧩 設計を見てほしい',m:'いま作ろうとしているエージェントの構成を説明します。抜けている観点を指摘してください。まず概要から書きます。'},
+       {t:'🔁 ループの止め方',m:'エージェントループの終了条件と暴走防止について、私の考えに穴がないか壁打ちしてください。'},
+       {t:'🧪 検証の妥当性',m:'検証（テスト＋LLM-as-judge）の設計が妥当か、突っ込んでください。'}],
+  non:[{t:'🫧 やりたいことを話す',m:'AIでやりたいことがふわっとあります。整理を手伝ってください。まずそのまま話します。'},
+       {t:'🍜 たとえで知りたい',m:'ハーネスって何か、ラーメン店のたとえでやさしく教えてください。'},
+       {t:'🙋 ここがわからない',m:'「エージェント」と「ふつうのAIチャット」は何が違うの？やさしく教えてください。'}]
+};
+function renderQuick(){const q=document.getElementById('chatQuick');q.innerHTML='';
+  quick[audience].forEach(i=>{const b=document.createElement('button');b.className='qchip';b.textContent=i.t;b.addEventListener('click',()=>sendSpar(i.m));q.appendChild(b);});}
+renderQuick();
+const _audBtns=document.querySelectorAll('.audbtn');
+_audBtns.forEach(b=>b.addEventListener('click',()=>{ renderQuick(); }));
+chatSend.addEventListener('click',()=>sendSpar());
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendSpar();}});
+chatInput.addEventListener('input',()=>{chatInput.style.height='50px';chatInput.style.height=Math.min(chatInput.scrollHeight,140)+'px';});
+document.getElementById('chatReset').addEventListener('click',()=>{sparHistory=[];sparGreet();chatInput.focus();});
+</script>
+</body>
+</html>
